@@ -38,7 +38,7 @@ If you manage SDKs with FVM, run `fvm install` and prefix Flutter/Dart commands 
 6. Use category chips, open an attachment, switch to বাংলা, and try dark mode in preferences.
 7. Close and relaunch the app. Confirmed read/unread flags, language, and theme survive.
 
-For a clean seed, use **Reset fictional notice data** in the debug preferences sheet. All data is fictional. A failed save is never persisted.
+For a clean seed, use **Reset fictional notice data** in the debug preferences sheet. When the empty or load error screen hides the filter icon, long-press **Notices** in the debug build to reopen Preferences. All data is fictional. A failed save is never persisted.
 
 ## Implemented
 

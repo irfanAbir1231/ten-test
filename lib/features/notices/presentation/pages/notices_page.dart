@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -98,8 +99,7 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
                   scrollCacheExtent: const ScrollCacheExtent.viewport(.75),
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    if (hasList || !state.loading)
-                      _filters(context, state, showChips: hasList),
+                    if (hasList) _filters(context, state),
                     ..._content(context, ref, state).map(
                       (sliver) => SliverFadeTransition(
                         opacity: _opacity,
@@ -147,9 +147,15 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
                             child: FittedBox(
                               alignment: AlignmentDirectional.centerStart,
                               fit: BoxFit.scaleDown,
-                              child: Text(
-                                'notices'.tr(context: context),
-                                style: context.type.headlineSmall,
+                              child: GestureDetector(
+                                // Debug scenarios can hide the settings icon.
+                                onLongPress: kDebugMode && !hasList
+                                    ? () => showBoardPreferences(context)
+                                    : null,
+                                child: Text(
+                                  'notices'.tr(context: context),
+                                  style: context.type.headlineSmall,
+                                ),
                               ),
                             ),
                           ),
@@ -230,11 +236,7 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
     );
   }
 
-  Widget _filters(
-    BuildContext context,
-    NoticesState state, {
-    required bool showChips,
-  }) {
+  Widget _filters(BuildContext context, NoticesState state) {
     final t = context.tokens;
     final controller = ref.read(noticesControllerProvider.notifier);
     return SliverPadding(
@@ -243,46 +245,44 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (showChips)
-              Expanded(
-                child: Wrap(
-                  spacing: t.small,
-                  runSpacing: t.small,
-                  children: [
-                    _filter(
-                      context,
-                      'all',
-                      56,
-                      !state.unreadOnly && state.category == 'all',
-                      () => controller.selectFilter(),
-                    ),
-                    _filter(
-                      context,
-                      'unread',
-                      102,
-                      state.unreadOnly && state.category == 'all',
-                      () => controller.selectFilter(unreadOnly: true),
-                    ),
-                    _filter(
-                      context,
-                      'category_exams',
-                      94,
-                      state.category == 'exams',
-                      () => controller.selectFilter(category: 'exams'),
-                      key: const Key('category-exams'),
-                    ),
-                    _filter(
-                      context,
-                      'category_classes',
-                      108,
-                      state.category == 'classes',
-                      () => controller.selectFilter(category: 'classes'),
-                      key: const Key('category-classes'),
-                    ),
-                  ],
-                ),
+            Expanded(
+              child: Wrap(
+                spacing: t.small,
+                runSpacing: t.small,
+                children: [
+                  _filter(
+                    context,
+                    'all',
+                    56,
+                    !state.unreadOnly && state.category == 'all',
+                    () => controller.selectFilter(),
+                  ),
+                  _filter(
+                    context,
+                    'unread',
+                    102,
+                    state.unreadOnly && state.category == 'all',
+                    () => controller.selectFilter(unreadOnly: true),
+                  ),
+                  _filter(
+                    context,
+                    'category_exams',
+                    94,
+                    state.category == 'exams',
+                    () => controller.selectFilter(category: 'exams'),
+                    key: const Key('category-exams'),
+                  ),
+                  _filter(
+                    context,
+                    'category_classes',
+                    108,
+                    state.category == 'classes',
+                    () => controller.selectFilter(category: 'classes'),
+                    key: const Key('category-classes'),
+                  ),
+                ],
               ),
-            if (!showChips) const Spacer(),
+            ),
             IconButton(
               key: const Key('settings'),
               tooltip: 'preferences'.tr(context: context),

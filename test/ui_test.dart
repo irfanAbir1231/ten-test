@@ -107,6 +107,7 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pump();
     expect(find.byKey(const Key('load-error')), findsOneWidget);
+    expect(find.byKey(const Key('settings')), findsNothing);
     repository.fail = false;
     unawaited(container.read(noticesControllerProvider.notifier).load());
     await tester.pump();
@@ -121,6 +122,7 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pump();
     expect(find.text('No notices yet'), findsOneWidget);
+    expect(find.byKey(const Key('settings')), findsNothing);
     container.read(noticesControllerProvider.notifier).filterUnread(true);
     await tester.pump();
     expect(find.text("You're all caught up"), findsOneWidget);

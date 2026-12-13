@@ -98,3 +98,11 @@ scrolling isnt smooth right now\..it jerks a bit.. find out the issue and fix it
 ```
 
 Profiled matching swipe sequences on the connected Android phone before and after simplifying card rendering and deferring collapsed content. The measurements are in [verification.md](verification.md).
+
+## 007 - Hide the filter icon on empty and retry screens
+
+```text
+hide the filter icon when there in no notice screen and retry screen
+```
+
+The filter row appears only when the board has notices. On the empty and load error screens, the debug build keeps a long press on Notices as a way to undo a simulated state.
