@@ -21,9 +21,8 @@ void main() {
       continue;
     }
     if (file.path.replaceAll('\\', '/').contains('/presentation/')) {
-      if (RegExp(
-        r'''import\s+['"][^'"]*/data/''',
-      ).hasMatch(file.readAsStringSync())) {
+      if (RegExp(r'''import\s+['"][^'"]*/data/''')
+          .hasMatch(file.readAsStringSync())) {
         errors.add('Presentation imports data: ${file.path}');
       }
     }

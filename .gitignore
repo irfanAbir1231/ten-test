@@ -2,6 +2,7 @@
 Assessment Brief.pdf
 tmp/
 android/build/
+android/.kotlin/
 .fvm/flutter_sdk/
 *.class
 *.log
