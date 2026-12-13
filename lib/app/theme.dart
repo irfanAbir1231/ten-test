@@ -50,7 +50,7 @@ ThemeData boardTheme(Brightness brightness) {
         onSurface: dark ? const Color(0xffedf0f6) : const Color(0xff222837),
         onSurfaceVariant: dark
             ? const Color(0xffa5aec1)
-            : const Color(0xff7d889f),
+            : const Color(0xff667287),
         surfaceContainerLowest: dark ? const Color(0xff162e35) : Colors.white,
         primaryContainer: dark
             ? const Color(0xff124651)

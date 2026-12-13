@@ -133,7 +133,9 @@ class NoticeCard extends StatelessWidget {
                                   child: Text(
                                     '$time · ${'category_${notice.category}'.tr(context: context)}',
                                     style: context.type.bodyLarge?.copyWith(
-                                      color: ink(c.onSurfaceVariant),
+                                      color: c.brightness == Brightness.dark
+                                          ? ink(c.onSurfaceVariant)
+                                          : c.onSurfaceVariant,
                                     ),
                                   ),
                                 ),

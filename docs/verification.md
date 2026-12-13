@@ -14,6 +14,7 @@ Date: 13 December 2026 (Asia/Dhaka). Results describe actual checks, not intende
 - The list builds cards on demand and preserves identity by notice ID. Both translation bundles are ready in memory before the board starts, and theme colors update together without a separate card animation.
 - The phone test also checks that the first card and Exams chip retain their bounds when switching to Bangla, and that the Mark all read text aligns with the card's right edge in both languages.
 - The updated 30-second recording and phone gallery show the redesigned app. The earlier emulator offline and restart checks are documented below.
+- Final light-mode secondary text uses `#667287`, which measures **4.86:1** against white. Collapsed read cards retain their muted titles and icons. Time and category use the full secondary text color. Cyan actions remain `#0891B2`.
 
 ## Scroll profiling
 
@@ -57,7 +58,7 @@ The analyzer found the new SDK's deprecation of `flutter/material.dart`; applica
 - **Recording:** `docs/demo/notice-101-walkthrough.mp4` contains **900 frames at 30 fps**, 1080 × 2400, exactly **30.00 seconds**. The emulator demo test passed. The captioned export shows the failed-save toast, a separate Retry action, the caught-up screen, the swipe gesture and Undo, and the Bangla dark-mode ending. `tool/record_demo.py` reproduces it with Python, ADB, and FFmpeg.
 - **Actual offline/reconnect:** airplane mode plus disabled Wi-Fi/mobile data on the isolated emulator produced the friendly load error. Restoring connectivity and tapping Retry loaded all 12 notices. The physical phone's network settings were not changed. Proof: [offline](verification/emulator-offline.png), [recovered](verification/emulator-recovered.png).
 - **Actual process restart:** in the ordinary app build, opening `n_001` changed the badge from 7 to 6. After force-stopping and relaunching the emulator app, the badge remained **6**, the first notice remained read, and expansion closed. Proof: [before](verification/restart-before.png), [after](verification/restart-after.png). This check did not reinstall or clear application data between the two observations.
-- **CI:** both `quality` and `android-integration` passed for the verified implementation at `55d907e`: [successful run](https://github.com/irfanAbir1231/ten-test/actions/runs/49081193318). The quality job includes a fresh checkout, generation diff, formatting, boundary/translation checks, `flutter analyze --fatal-infos`, all 19 tests, and APK build.
+- **CI:** [Flutter checks on `main`](https://github.com/irfanAbir1231/ten-test/actions/workflows/ci.yml?query=branch%3Amain) lists the runs for the submission branch. The quality job checks a fresh checkout, generated files, formatting, feature boundaries, translations, analysis, 21 tests, and the APK build. The Android integration job exercises the full board flow on an emulator.
 
 Early CI exposed a rapid-transition `RenderAnimatedSize` layout error. Cards now use an explicit size-factor transition with hidden content excluded from interaction, focus, and semantics. The corrected device and CI flows passed. Earlier dependency-host HTTP 429 failures are handled by a maximum of three retries limited to network-download failures; ordinary test/code failures remain failures.
 

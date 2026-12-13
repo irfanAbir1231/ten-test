@@ -125,3 +125,27 @@ try again
 ```
 
 The replacement gives Retry its own scene, slows down the swipe, and adds captions above the live Android footage.
+
+## 010 - Check recording coverage
+
+```text
+shouldnt we need to include "no notice" screen and "couldnt load" screen in the video?
+```
+
+Checked the brief against the gallery and recording. The gallery covers both required states.
+
+## 011 - Audit the assessment submission
+
+```text
+ok now check against the assessment file is my work completely ok for submission or is there anything missing or any improvement needed
+```
+
+Compared the implementation and deliverables with the brief, reran local checks, and verified that both GitHub Actions jobs passed on the reviewed commit.
+
+## 012 - Apply the final submission polish
+
+```text
+ok update the CI link and make the small gray text a bit darker without changing the layout or cyan color. then verify it and push the final version for submission
+```
+
+Updated the verification link to the workflow on `main` and darkened light-mode secondary text. Read cards still use muted titles and icons while their time and category remain legible.
