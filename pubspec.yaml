@@ -4,7 +4,7 @@ publish_to: none
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.9.2 <4.0.0'
+  sdk: '>=3.14.3 <4.0.0'
 
 dependencies:
   flutter:
@@ -45,5 +45,3 @@ flutter:
     - family: NotoSansBengali
       fonts:
         - asset: assets/fonts/NotoSansBengali.ttf
-
-

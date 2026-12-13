@@ -1,6 +1,6 @@
 {
   "app_name": "notice / 101",
-  "notices": "Your notice board",
+  "notices": "Notices",
   "subtitle": "A little clarity for your school day.",
   "your_board": "Good to know. Easy to keep up.",
   "board_hint": "Class updates, exam reminders, and everything in between.",
@@ -59,5 +59,7 @@
   "fail_load": "Fail next load once",
   "fail_save": "Fail next save once",
   "empty_dataset": "Show an empty board",
-  "simulate_offline": "Simulate offline"
+  "simulate_offline": "Simulate offline",
+  "reset_data": "Reset fictional notice data",
+  "reset_failed": "Couldn’t reset the board. Please try again."
 }

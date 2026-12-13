@@ -41,7 +41,7 @@ final class AppearanceProvider
   }
 }
 
-String _$appearanceHash() => r'4135448b1d68fbf682d7ca76ac476effd2d67838';
+String _$appearanceHash() => r'89833253b7a1473fed34ec174593751752c2b190';
 
 abstract class _$Appearance extends $Notifier<ThemeMode> {
   ThemeMode build();

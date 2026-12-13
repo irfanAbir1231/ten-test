@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../domain/notice.dart';
 import '../../domain/notice_repository.dart';
 part 'notices_state.freezed.dart';

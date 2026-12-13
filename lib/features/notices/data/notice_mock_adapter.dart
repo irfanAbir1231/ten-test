@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+
 import '../domain/demo_controls.dart';
 import '../domain/notice_repository.dart';
 import 'read_state_store.dart';
@@ -68,9 +70,9 @@ class NoticeMockAdapter implements HttpClientAdapter {
     final shouldFail = loading ? controls.failNextLoad : controls.failNextSave;
     // Consume before awaiting so simultaneous requests cannot share a failure.
     if (loading) {
-      controls.failNextLoad = false;
+      controls.change(() => controls.failNextLoad = false);
     } else {
-      controls.failNextSave = false;
+      controls.change(() => controls.failNextSave = false);
     }
     await Future<void>.delayed(loading ? loadDelay : saveDelay);
     if (controls.offline || !await isOnline()) {
@@ -100,9 +102,8 @@ class NoticeMockAdapter implements HttpClientAdapter {
           .toSet();
       await _commit(ids, true);
       result = {'updated': ids.length};
-    } else if (RegExp(
-          r'^/notices/[^/]+/(read|unread)$',
-        ).hasMatch(options.path) &&
+    } else if (RegExp(r'^/notices/[^/]+/(read|unread)$')
+            .hasMatch(options.path) &&
         options.method == 'POST') {
       final parts = options.path.split('/');
       final id = parts[2];

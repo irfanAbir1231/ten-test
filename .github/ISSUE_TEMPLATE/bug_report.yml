@@ -1,0 +1,18 @@
+name: Bug report
+description: Report a reproducible notice-board problem
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps and expected behavior
+      description: Include active filters and any demo switches.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, OS, app version, language and theme
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Observed behavior and screenshot

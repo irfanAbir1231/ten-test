@@ -1,6 +1,7 @@
 # Miscellaneous
 Assessment Brief.pdf
 tmp/
+android/build/
 .fvm/flutter_sdk/
 *.class
 *.log

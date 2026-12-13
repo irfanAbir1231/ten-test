@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../domain/notice_repository.dart';
 
 abstract interface class ReadStateStore {

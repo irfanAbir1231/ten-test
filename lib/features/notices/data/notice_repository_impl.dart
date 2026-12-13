@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import '../domain/notice.dart';
 import '../domain/notice_repository.dart';
 import 'notice_dto.dart';
@@ -29,9 +30,9 @@ class NoticeRepositoryImpl implements NoticeRepository {
     );
     return (response.data?['notices'] as List? ?? [])
         .map(
-          (raw) => NoticeDto.fromJson(
-            Map<String, dynamic>.from(raw as Map),
-          ).toDomain(),
+          (raw) =>
+              NoticeDto.fromJson(Map<String, dynamic>.from(raw as Map))
+                  .toDomain(),
         )
         .toList();
   }, NoticeFailure.load);

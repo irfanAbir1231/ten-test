@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../app/theme.dart';
 import '../../domain/notice.dart';
 
@@ -28,9 +29,8 @@ class NoticeCard extends StatelessWidget {
     final c = context.colors;
     final t = context.tokens;
     final language = context.locale.languageCode;
-    final time = DateFormat.jm(
-      language,
-    ).format(DateFormat('HH:mm:ss').parse(notice.publishedAt));
+    final time = DateFormat.jm(language)
+        .format(DateFormat('HH:mm:ss').parse(notice.publishedAt));
     return AnimatedContainer(
       duration: context.motion,
       decoration: BoxDecoration(
@@ -52,6 +52,7 @@ class NoticeCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Semantics(
+                onTap: onTap,
                 button: true,
                 expanded: expanded,
                 label:
@@ -88,26 +89,19 @@ class NoticeCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
+                              Wrap(
+                                spacing: t.small,
+                                runSpacing: t.small / 2,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Flexible(
-                                    child: Text(
-                                      'category_${notice.category}'.tr(),
-                                      style: context.type.labelMedium?.copyWith(
-                                        color: c.onSurfaceVariant,
-                                        fontSize: 11,
-                                      ),
+                                  Text(
+                                    'category_${notice.category}'.tr(),
+                                    style: context.type.labelMedium?.copyWith(
+                                      color: c.onSurfaceVariant,
+                                      fontSize: 11,
                                     ),
                                   ),
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: t.small,
-                                    ),
-                                    child: Text(
-                                      '·',
-                                      style: TextStyle(color: c.outline),
-                                    ),
-                                  ),
+                                  Text('·', style: TextStyle(color: c.outline)),
                                   Text(
                                     time,
                                     style: context.type.labelSmall?.copyWith(

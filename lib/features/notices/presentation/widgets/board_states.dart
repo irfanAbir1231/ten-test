@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../app/theme.dart';
 
 class BoardMessage extends StatelessWidget {

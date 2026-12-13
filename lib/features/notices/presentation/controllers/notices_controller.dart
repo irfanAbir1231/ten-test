@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
 import '../../../../app/providers.dart';
 import '../../domain/notice_repository.dart';
 import 'notices_state.dart';

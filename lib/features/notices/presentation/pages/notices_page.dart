@@ -1,12 +1,12 @@
 import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../../app/providers.dart';
+
 import '../../../../app/theme.dart';
-import '../../../preferences/presentation/preferences_controller.dart';
+import '../../../preferences/presentation/widgets/preferences_sheet.dart';
 import '../../domain/notice.dart';
 import '../../domain/notice_repository.dart';
 import '../controllers/notices_controller.dart';
@@ -96,7 +96,8 @@ class NoticesPage extends ConsumerWidget {
                                 IconButton(
                                   key: const Key('settings'),
                                   tooltip: 'preferences'.tr(),
-                                  onPressed: () => _settings(context, ref),
+                                  onPressed: () =>
+                                      showBoardPreferences(context, ref),
                                   icon: const Icon(
                                     Icons.tune_rounded,
                                     size: 22,
@@ -154,49 +155,6 @@ class NoticesPage extends ConsumerWidget {
                               ),
                             ),
                             SizedBox(height: t.large),
-                            Container(
-                              padding: EdgeInsets.all(t.gap),
-                              decoration: BoxDecoration(
-                                color: c.primaryContainer,
-                                borderRadius: BorderRadius.circular(t.radius),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.auto_awesome_outlined,
-                                    color: c.primary,
-                                    size: 24,
-                                  ),
-                                  SizedBox(width: t.gap - 4),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'your_board'.tr(),
-                                          style: context.type.labelLarge
-                                              ?.copyWith(
-                                                color: c.onSurface,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                        ),
-                                        SizedBox(height: t.small - 4),
-                                        Text(
-                                          'board_hint'.tr(),
-                                          style: context.type.bodySmall
-                                              ?.copyWith(
-                                                color: c.onSurfaceVariant,
-                                                height: 1.5,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: t.large),
                             Row(
                               children: [
                                 Expanded(
@@ -214,20 +172,6 @@ class NoticesPage extends ConsumerWidget {
                                     'unread',
                                     state.unreadOnly,
                                     () => controller.filterUnread(true),
-                                  ),
-                                ),
-                                Tooltip(
-                                  message: 'mark_all_scope'.tr(),
-                                  child: IconButton(
-                                    key: const Key('mark-all'),
-                                    tooltip: 'mark_all'.tr(),
-                                    onPressed:
-                                        state.loading ||
-                                            state.unreadCount == 0 ||
-                                            state.pending.isNotEmpty
-                                        ? null
-                                        : controller.markAllRead,
-                                    icon: const Icon(Icons.done_all_rounded),
                                   ),
                                 ),
                               ],
@@ -277,7 +221,7 @@ class NoticesPage extends ConsumerWidget {
                               ),
                             ),
                             Padding(
-                              padding: EdgeInsets.symmetric(vertical: t.gap),
+                              padding: EdgeInsets.symmetric(vertical: t.small),
                               child: Row(
                                 children: [
                                   Expanded(
@@ -293,17 +237,42 @@ class NoticesPage extends ConsumerWidget {
                                       ),
                                     ),
                                   ),
-                                  Icon(
-                                    Icons.swap_vert_rounded,
-                                    size: 14,
-                                    color: c.onSurfaceVariant,
-                                  ),
-                                  SizedBox(width: t.small - 4),
-                                  Text(
-                                    'time_order'.tr(),
-                                    style: context.type.labelSmall?.copyWith(
-                                      color: c.onSurfaceVariant,
-                                    ),
+                                  Tooltip(
+                                    message: 'mark_all_scope'.tr(),
+                                    child:
+                                        MediaQuery.textScalerOf(context)
+                                                .scale(1) >
+                                            1.3
+                                        ? IconButton(
+                                            key: const Key('mark-all'),
+                                            tooltip: 'mark_all'.tr(),
+                                            onPressed:
+                                                state.loading ||
+                                                    state.unreadCount == 0 ||
+                                                    state.pending.isNotEmpty
+                                                ? null
+                                                : controller.markAllRead,
+                                            icon: const Icon(
+                                              Icons.done_all_rounded,
+                                            ),
+                                          )
+                                        : TextButton.icon(
+                                            key: const Key('mark-all'),
+                                            onPressed:
+                                                state.loading ||
+                                                    state.unreadCount == 0 ||
+                                                    state.pending.isNotEmpty
+                                                ? null
+                                                : controller.markAllRead,
+                                            icon: const Icon(
+                                              Icons.done_all_rounded,
+                                              size: 17,
+                                            ),
+                                            label: Text(
+                                              'mark_all'.tr(),
+                                              style: context.type.labelMedium,
+                                            ),
+                                          ),
                                   ),
                                 ],
                               ),
@@ -495,19 +464,34 @@ class NoticesPage extends ConsumerWidget {
     ];
   }
 
-  Widget _swipeBackground(BuildContext context, Notice n, {bool end = false}) =>
-      Container(
-        alignment: end ? Alignment.centerRight : Alignment.centerLeft,
-        padding: EdgeInsets.all(context.tokens.large),
-        decoration: BoxDecoration(
-          color: context.colors.primaryContainer,
-          borderRadius: BorderRadius.circular(context.tokens.radius),
-        ),
-        child: Icon(
+  Widget _swipeBackground(
+    BuildContext context,
+    Notice n, {
+    bool end = false,
+  }) => Container(
+    alignment: end ? Alignment.centerRight : Alignment.centerLeft,
+    padding: EdgeInsets.all(context.tokens.large),
+    decoration: BoxDecoration(
+      color: context.colors.primaryContainer,
+      borderRadius: BorderRadius.circular(context.tokens.radius),
+    ),
+    child: Row(
+      mainAxisAlignment: end ? MainAxisAlignment.end : MainAxisAlignment.start,
+      children: [
+        Icon(
           n.isRead ? Icons.mark_email_unread_outlined : Icons.done_all_rounded,
           color: context.colors.primary,
         ),
-      );
+        SizedBox(width: context.tokens.small),
+        Flexible(
+          child: Text(
+            (n.isRead ? 'mark_unread' : 'mark_read').tr(),
+            style: TextStyle(color: context.colors.primary),
+          ),
+        ),
+      ],
+    ),
+  );
 
   void _toggleRead(BuildContext context, WidgetRef ref, Notice notice) {
     final controller = ref.read(noticesControllerProvider.notifier);
@@ -557,127 +541,8 @@ class NoticesPage extends ConsumerWidget {
       launched = false;
     }
     if (!launched && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('attachment_failed'.tr())));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('attachment_failed'.tr())));
     }
-  }
-
-  void _settings(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => Consumer(
-        builder: (context, sheetRef, _) {
-          final mode = sheetRef.watch(appearanceProvider);
-          final demo = sheetRef.watch(demoControlsProvider);
-          return SafeArea(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  context.tokens.large,
-                  0,
-                  context.tokens.large,
-                  context.tokens.large,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('preferences'.tr(), style: context.type.headlineSmall),
-                    SizedBox(height: context.tokens.gap),
-                    Text('language'.tr(), style: context.type.titleSmall),
-                    SizedBox(height: context.tokens.small),
-                    Wrap(
-                      spacing: context.tokens.small,
-                      children: [
-                        for (final locale in ['en', 'bn'])
-                          ChoiceChip(
-                            label: Text('language_$locale'.tr()),
-                            selected: context.locale.languageCode == locale,
-                            onSelected: (_) async {
-                              await context.setLocale(Locale(locale));
-                            },
-                          ),
-                      ],
-                    ),
-                    SizedBox(height: context.tokens.gap),
-                    Text('appearance'.tr(), style: context.type.titleSmall),
-                    SizedBox(height: context.tokens.small),
-                    Wrap(
-                      spacing: context.tokens.small,
-                      children: [
-                        for (final value in ThemeMode.values)
-                          ChoiceChip(
-                            label: Text('theme_${value.name}'.tr()),
-                            selected: mode == value,
-                            onSelected: (_) => sheetRef
-                                .read(appearanceProvider.notifier)
-                                .select(value),
-                          ),
-                      ],
-                    ),
-                    if (kDebugMode) ...[
-                      SizedBox(height: context.tokens.large),
-                      const Divider(),
-                      Text('debug_tools'.tr(), style: context.type.titleMedium),
-                      Text('debug_hint'.tr(), style: context.type.bodySmall),
-                      ListenableBuilder(
-                        listenable: demo,
-                        builder: (context, _) => Column(
-                          children: [
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text('fail_load'.tr()),
-                              value: demo.failNextLoad,
-                              onChanged: (v) =>
-                                  demo.change(() => demo.failNextLoad = v),
-                            ),
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text('fail_save'.tr()),
-                              value: demo.failNextSave,
-                              onChanged: (v) =>
-                                  demo.change(() => demo.failNextSave = v),
-                            ),
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text('empty_dataset'.tr()),
-                              value: demo.empty,
-                              onChanged: (v) {
-                                demo.change(() => demo.empty = v);
-                                ref
-                                    .read(noticesControllerProvider.notifier)
-                                    .load();
-                              },
-                            ),
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text('simulate_offline'.tr()),
-                              value: demo.offline,
-                              onChanged: (v) =>
-                                  demo.change(() => demo.offline = v),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: context.tokens.gap),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => Navigator.pop(sheetContext),
-                        child: Text('done'.tr()),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
   }
 }

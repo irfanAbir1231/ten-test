@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../domain/notice.dart';
 
 part 'notice_dto.freezed.dart';
