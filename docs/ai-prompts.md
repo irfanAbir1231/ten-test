@@ -76,3 +76,14 @@ The prompt included reference crops for filters, the New label, and the retry to
 ```
 
 Added a fade after initial loading, a fixed app bar, a filter-side Preferences button, stable lazy list items keyed by notice ID, preloaded English and Bangla translations, and synchronized theme updates. Verification is recorded in [verification.md](verification.md).
+
+## 005 - Keep the bilingual layout aligned
+
+- Date: 2026-12-13 (Asia/Dhaka)
+- Tool: Codex desktop assistant
+
+```text
+keep the bangla translation size in way so that the ui doesnt need to be changed while switching . also "mark all read" should be right aligned.. its a bit left right now
+```
+
+The filter layout uses shared dimensions, the cards reserve space for both translations, and Mark all read aligns with the right edge of the cards.

@@ -12,6 +12,7 @@ Date: 13 December 2026 (Asia/Dhaka). Results describe actual checks, not intende
 - A fixed app bar keeps the global unread count and Mark all read accessible while scrolling. The sliders icon beside the filter chips opens Preferences.
 - The loading test checks an intermediate opacity and the completed fade after the skeleton. The Android integration scrolls the board and verifies the app bar stays in place, then changes English to Bangla, light to dark, and Bangla back to English through Preferences.
 - The list builds cards on demand and preserves identity by notice ID. Both translation bundles are ready in memory before the board starts, and theme colors update together without a separate card animation.
+- The phone test also checks that the first card and Exams chip retain their bounds when switching to Bangla, and that the Mark all read text aligns with the card's right edge in both languages.
 - No replacement video was made, at the user's request. Recording and emulator evidence below describe the earlier implementation; the current phone gallery shows the redesign.
 
 ## Toolchain

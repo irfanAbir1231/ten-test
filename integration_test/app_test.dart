@@ -176,12 +176,28 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      final firstCard = find.byKey(const Key('card-n_001'));
+      final exams = find.byKey(const Key('category-exams'));
+      final englishCard = tester.getRect(firstCard);
+      final englishExams = tester.getRect(exams);
+      expect(
+        tester.getRect(find.text('Mark all read')).right,
+        closeTo(englishCard.right, .5),
+      );
       await openPreferences();
       await tester.tap(find.text('বাংলা'));
       await tester.pumpAndSettle();
       expect(find.text('পছন্দসমূহ'), findsOneWidget);
       await closePreferences();
       expect(find.text('নোটিশ'), findsOneWidget);
+      final banglaCard = tester.getRect(firstCard);
+      expect(banglaCard.top, closeTo(englishCard.top, .5));
+      expect(banglaCard.height, closeTo(englishCard.height, .5));
+      expect(tester.getRect(exams), englishExams);
+      expect(
+        tester.getRect(find.text('সব পঠিত করুন')).right,
+        closeTo(banglaCard.right, .5),
+      );
       if (screenshots) await capture('09-bangla');
       await openPreferences();
       await tester.tap(find.text('গাঢ়'));

@@ -123,42 +123,59 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
               padding: EdgeInsets.symmetric(horizontal: t.gap),
               child: Row(
                 children: [
-                  Flexible(
+                  Expanded(
                     flex: 5,
-                    child: Text(
-                      'notices'.tr(context: context),
-                      style: context.type.headlineSmall,
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: SizedBox(
+                            width: scaler.scale(24) * 3.8,
+                            child: FittedBox(
+                              alignment: AlignmentDirectional.centerStart,
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'notices'.tr(context: context),
+                                style: context.type.headlineSmall,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (hasList) ...[
+                          SizedBox(width: t.small),
+                          Semantics(
+                            label: 'unread_count'.tr(
+                              context: context,
+                              namedArgs: {
+                                'count': state.unreadCount.toString(),
+                              },
+                            ),
+                            excludeSemantics: true,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: c.primaryContainer,
+                                borderRadius: BorderRadius.circular(t.radius),
+                              ),
+                              child: Text(
+                                NumberFormat.decimalPattern(
+                                  Localizations.localeOf(context).languageCode,
+                                ).format(state.unreadCount),
+                                key: const Key('unread-count'),
+                                style: context.type.labelSmall?.copyWith(
+                                  color: c.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   if (hasList) ...[
-                    SizedBox(width: t.small),
-                    Semantics(
-                      label: 'unread_count'.tr(
-                        context: context,
-                        namedArgs: {'count': state.unreadCount.toString()},
-                      ),
-                      excludeSemantics: true,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: c.primaryContainer,
-                          borderRadius: BorderRadius.circular(t.radius),
-                        ),
-                        child: Text(
-                          NumberFormat.decimalPattern(
-                            Localizations.localeOf(context).languageCode,
-                          ).format(state.unreadCount),
-                          key: const Key('unread-count'),
-                          style: context.type.labelSmall?.copyWith(
-                            color: c.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
                     SizedBox(width: t.small),
                     Expanded(
                       flex: 6,
@@ -221,18 +238,21 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
                     _filter(
                       context,
                       'all',
+                      56,
                       !state.unreadOnly && state.category == 'all',
                       () => controller.selectFilter(),
                     ),
                     _filter(
                       context,
                       'unread',
+                      102,
                       state.unreadOnly && state.category == 'all',
                       () => controller.selectFilter(unreadOnly: true),
                     ),
                     _filter(
                       context,
                       'category_exams',
+                      94,
                       state.category == 'exams',
                       () => controller.selectFilter(category: 'exams'),
                       key: const Key('category-exams'),
@@ -240,6 +260,7 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
                     _filter(
                       context,
                       'category_classes',
+                      108,
                       state.category == 'classes',
                       () => controller.selectFilter(category: 'classes'),
                       key: const Key('category-classes'),
@@ -264,6 +285,7 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
   Widget _filter(
     BuildContext context,
     String label,
+    double width,
     bool selected,
     VoidCallback onTap, {
     Key? key,
@@ -281,17 +303,31 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
         child: InkWell(
           onTap: onTap,
           customBorder: const StadiumBorder(),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.tokens.gap,
-              vertical: 5,
-            ),
-            child: Text(
-              label.tr(context: context),
-              style: context.type.labelLarge?.copyWith(
-                color: selected ? c.onPrimary : c.onSurfaceVariant,
-              ),
-            ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final size = MediaQuery.textScalerOf(context).scale(20);
+              return SizedBox(
+                width: (width + (size - 20) * 2.8).clamp(
+                  0.0,
+                  constraints.maxWidth,
+                ),
+                height: size * 1.4 + 10,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 7),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label.tr(context: context),
+                        style: context.type.labelLarge?.copyWith(
+                          color: selected ? c.onPrimary : c.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),

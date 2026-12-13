@@ -31,6 +31,8 @@ class NoticeCard extends StatelessWidget {
     final c = context.colors;
     final t = context.tokens;
     final language = Localizations.localeOf(context).languageCode;
+    final alternate = language == 'bn' ? 'en' : 'bn';
+    final scaler = MediaQuery.textScalerOf(context);
     final time = DateFormat.Hm(language)
         .format(DateFormat('HH:mm:ss').parse(notice.publishedAt));
     return DecoratedBox(
@@ -127,14 +129,28 @@ class NoticeCard extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  notice.title(language),
-                                  style: context.type.titleMedium,
+                                _ReserveTranslationHeight(
+                                  text: notice.title(alternate),
+                                  locale: Locale(alternate),
+                                  style: context.type.titleMedium!,
+                                  child: Text(
+                                    notice.title(language),
+                                    style: context.type.titleMedium,
+                                  ),
                                 ),
-                                Text(
-                                  '$time · ${'category_${notice.category}'.tr(context: context)}',
-                                  style: context.type.bodyLarge?.copyWith(
-                                    color: c.onSurfaceVariant,
+                                SizedBox(
+                                  height: scaler.scale(20) * 1.4,
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        '$time · ${'category_${notice.category}'.tr(context: context)}',
+                                        style: context.type.bodyLarge?.copyWith(
+                                          color: c.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -143,11 +159,18 @@ class NoticeCard extends StatelessWidget {
                           if (!notice.isRead)
                             Padding(
                               padding: EdgeInsets.only(left: t.small + 4),
-                              child: Text(
-                                'new'.tr(context: context),
-                                style: context.type.labelLarge?.copyWith(
-                                  color: c.primary,
-                                  fontWeight: FontWeight.w700,
+                              child: SizedBox(
+                                width: scaler.scale(20) * 2.25,
+                                child: FittedBox(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    'new'.tr(context: context),
+                                    style: context.type.labelLarge?.copyWith(
+                                      color: c.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -165,10 +188,15 @@ class NoticeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SelectableText(
-                        notice.body(language),
-                        style: context.type.bodyMedium?.copyWith(
-                          color: c.onSurface,
+                      _ReserveTranslationHeight(
+                        text: notice.body(alternate),
+                        locale: Locale(alternate),
+                        style: context.type.bodyMedium!,
+                        child: SelectableText(
+                          notice.body(language),
+                          style: context.type.bodyMedium?.copyWith(
+                            color: c.onSurface,
+                          ),
                         ),
                       ),
                       if (notice.attachment != null)
@@ -193,4 +221,40 @@ class NoticeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Reserves enough space for either language without painting the inactive text.
+class _ReserveTranslationHeight extends StatelessWidget {
+  const _ReserveTranslationHeight({
+    required this.text,
+    required this.locale,
+    required this.style,
+    required this.child,
+  });
+
+  final String text;
+  final Locale locale;
+  final TextStyle style;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: locale,
+      )..layout(maxWidth: constraints.maxWidth);
+      final height = painter.height;
+      painter.dispose();
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
+        child: child,
+      );
+    },
+  );
 }
