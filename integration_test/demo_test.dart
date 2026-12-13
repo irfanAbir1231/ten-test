@@ -24,43 +24,57 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     debugPrint('NOTICE101_DEMO_READY');
     final started = DateTime.now();
+    void step(String name) => debugPrint('NOTICE101_DEMO_STEP $name');
     await frames(6000);
     await frames(400);
     final context = tester.element(find.byKey(const Key('notices-app-bar')));
     final container = ProviderScope.containerOf(context);
+    step('OPEN');
     await tester.tap(find.byKey(const Key('card-n_001')));
-    await frames(1000);
-    await frames(400);
+    await frames(2400);
+    expect(
+      find.text('Tomorrow’s Math class moves from 4 PM to 5 PM.'),
+      findsOneWidget,
+    );
+    step('FAIL');
     container.read(demoControlsProvider).failNextSave = true;
     await tester.tap(find.text('Unread'));
     await frames(400);
     await tester.tap(find.byKey(const Key('card-n_003')));
-    await frames(1000);
-    await frames(400);
+    await frames(2600);
     expect(find.text('RETRY'), findsOneWidget);
+    step('RETRY');
     await tester.tap(find.text('RETRY'));
-    await frames(1000);
-    await frames(400);
+    await frames(2100);
+    expect(find.text('RETRY'), findsNothing);
+    step('ALL');
     await tester.tap(find.text('All'));
+    await frames(400);
     await tester.tap(find.byKey(const Key('mark-all')));
     await frames(1000);
     await frames(400);
     await tester.tap(find.text('Unread'));
     await frames(400);
     expect(find.text("You're all caught up"), findsOneWidget);
-    await frames(1000);
+    await frames(1900);
+    step('SWIPE');
     await tester.tap(find.text('All'));
     await frames(400);
-    await tester.drag(
-      find.byKey(const Key('card-n_001')),
-      const Offset(-280, 0),
-    );
-    await frames(1000);
-    await frames(400);
+    final card = find.byKey(const Key('card-n_001'));
+    final gesture = await tester.startGesture(tester.getCenter(card));
+    for (var i = 0; i < 7; i++) {
+      await gesture.moveBy(const Offset(-40, 0));
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    await gesture.up();
+    await frames(1500);
+    expect(find.text('UNDO'), findsOneWidget);
+    step('UNDO');
     await tester.tap(find.text('UNDO'));
-    await frames(1000);
-    await frames(400);
+    await frames(1300);
+    expect(find.text('UNDO'), findsNothing);
 
+    step('BILINGUAL');
     await tester.tap(find.byKey(const Key('settings')));
     await frames(600);
     await tester.tap(find.text('বাংলা'));
@@ -71,9 +85,10 @@ void main() {
     Navigator.of(context).pop();
     await frames(600);
     expect(find.text('নোটিশ'), findsOneWidget);
+    step('END');
 
     final remaining =
-        const Duration(seconds: 32) - DateTime.now().difference(started);
+        const Duration(seconds: 42) - DateTime.now().difference(started);
     if (remaining > Duration.zero) await frames(remaining.inMilliseconds);
     expect(tester.takeException(), isNull);
   });

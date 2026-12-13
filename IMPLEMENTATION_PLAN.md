@@ -48,7 +48,7 @@ Each row becomes a checked item in `docs/requirements.md` only after the referen
 | Clean analyzer and formatting | Required CI commands, no ignored failures | Green CI linked in README |
 | README run/decisions/cuts/more time | Reviewer-first setup and tradeoffs documentation | Fresh-clone rehearsal |
 | AI prompts logged one by one | README disclosure links to chronological `docs/ai-prompts.md` | Prompt log review against actual work |
-| Screenshots and 30-second recording | Same phone and resolution; state gallery plus scripted demo | `docs/screenshots/` and `docs/demo/notice-101.mp4` |
+| Screenshots and 30-second recording | Same phone and resolution; state gallery plus scripted demo | `docs/screenshots/` and `docs/demo/notice-101-walkthrough.mp4` |
 
 ## 4. UX specification
 

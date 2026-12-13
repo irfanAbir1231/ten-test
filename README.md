@@ -10,7 +10,7 @@ A calm, bilingual student notice board. Open a notice in place, see read status 
   <img src="docs/screenshots/10-dark-bangla.png" width="240" alt="Bangla notices in dark mode">
 </p>
 
-[Screen gallery](docs/screenshots/README.md) · [30-second demo](docs/demo/notice-101.mp4) · [Requirement evidence](docs/requirements.md)
+[Screen gallery](docs/screenshots/README.md) · [30-second walkthrough](docs/demo/notice-101-walkthrough.mp4) · [Requirement evidence](docs/requirements.md)
 
 The current UI follows the assessment wireframes and supplied corrections: one Notices heading, cyan `#0891B2` actions, outlined wrapping filters, trailing New labels, and a custom navy/orange retry toast. The screenshot gallery and demo show this design.
 

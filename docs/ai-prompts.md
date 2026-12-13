@@ -114,3 +114,14 @@ now make the video
 ```
 
 Recorded the updated app on the Android emulator and refreshed the assessment demo in [docs/demo](demo/README.md).
+
+## 009 - Make each step visible in the recording
+
+```text
+the video doesnt covers these
+The recording shows the updated app running on Android, including loading, opening a notice, a failed save and Retry, Mark all read, and swipe with Undo. It ends with the Bangla board in dark mode.
+
+try again
+```
+
+The replacement gives Retry its own scene, slows down the swipe, and adds captions above the live Android footage.
