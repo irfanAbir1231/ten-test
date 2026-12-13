@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme.dart';
 import '../../domain/notice.dart';
+import 'inline_expansion.dart';
 
 IconData categoryIcon(String category) => switch (category) {
   'classes' => Icons.school_outlined,
@@ -166,71 +167,67 @@ class NoticeCard extends StatelessWidget {
                   ),
                 ),
               ),
-              AnimatedSize(
+              InlineExpansion(
+                expanded: expanded,
                 duration: context.motion,
-                alignment: Alignment.topCenter,
-                child: expanded
-                    ? Padding(
-                        padding: EdgeInsets.fromLTRB(t.gap, 0, t.gap, t.small),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Divider(height: 1),
-                            SizedBox(height: t.gap),
-                            SelectableText(
-                              notice.body(language),
-                              style: context.type.bodyMedium?.copyWith(
-                                color: c.onSurface,
-                              ),
-                            ),
-                            if (notice.attachment != null)
-                              Padding(
-                                padding: EdgeInsets.only(top: t.small),
-                                child: ActionChip(
-                                  avatar: const Icon(
-                                    Icons.attach_file_rounded,
-                                    size: 17,
-                                  ),
-                                  label: Text('attachment'.tr()),
-                                  onPressed: onAttachment,
-                                ),
-                              ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    pending
-                                        ? 'saving'.tr()
-                                        : notice.isRead
-                                        ? 'read'.tr()
-                                        : 'new'.tr(),
-                                    style: context.type.labelSmall?.copyWith(
-                                      color: c.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                                TextButton.icon(
-                                  onPressed: pending ? null : onToggleRead,
-                                  icon: Icon(
-                                    notice.isRead
-                                        ? Icons.mark_email_unread_outlined
-                                        : Icons.done_rounded,
-                                    size: 16,
-                                  ),
-                                  label: Text(
-                                    (notice.isRead
-                                            ? 'mark_unread'
-                                            : 'mark_read')
-                                        .tr(),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(t.gap, 0, t.gap, t.small),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Divider(height: 1),
+                      SizedBox(height: t.gap),
+                      SelectableText(
+                        notice.body(language),
+                        style: context.type.bodyMedium?.copyWith(
+                          color: c.onSurface,
                         ),
-                      )
-                    : const SizedBox(width: double.infinity),
+                      ),
+                      if (notice.attachment != null)
+                        Padding(
+                          padding: EdgeInsets.only(top: t.small),
+                          child: ActionChip(
+                            avatar: const Icon(
+                              Icons.attach_file_rounded,
+                              size: 17,
+                            ),
+                            label: Text('attachment'.tr()),
+                            onPressed: onAttachment,
+                          ),
+                        ),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: t.small,
+                        children: [
+                          Text(
+                            pending
+                                ? 'saving'.tr()
+                                : notice.isRead
+                                ? 'read'.tr()
+                                : 'new'.tr(),
+                            style: context.type.labelSmall?.copyWith(
+                              color: c.onSurfaceVariant,
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: pending ? null : onToggleRead,
+                            icon: Icon(
+                              notice.isRead
+                                  ? Icons.mark_email_unread_outlined
+                                  : Icons.done_rounded,
+                              size: 16,
+                            ),
+                            label: Text(
+                              (notice.isRead ? 'mark_unread' : 'mark_read')
+                                  .tr(),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

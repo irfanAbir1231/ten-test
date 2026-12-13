@@ -14,7 +14,7 @@ for attempt in 1 2 3; do
   status=${PIPESTATUS[0]}
   set -e
   if [[ $status -eq 0 ]]; then exit 0; fi
-  if ! rg -q '429|Too Many Requests|error while downloading artifacts from the network|Temporary failure in name resolution|Connection reset|Read timed out' "$log"; then
+  if ! grep -Eq '429|Too Many Requests|error while downloading artifacts from the network|Temporary failure in name resolution|Connection reset|Read timed out' "$log"; then
     exit "$status"
   fi
   if [[ $attempt -eq 3 ]]; then exit "$status"; fi

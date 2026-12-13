@@ -113,15 +113,21 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
   testWidgets('Bangla card wraps at 200 percent text scale', (tester) async {
-    tester.view.physicalSize = const Size(390, 1100);
+    tester.view.physicalSize = const Size(360, 1100);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await mount(tester, DelayedRepository(), locale: const Locale('bn'));
+    final container = await mount(
+      tester,
+      DelayedRepository(),
+      locale: const Locale('bn'),
+    );
     await tester.pump(const Duration(seconds: 5));
     await tester.pump();
+    container.read(noticesControllerProvider.notifier).toggleExpanded('a');
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
