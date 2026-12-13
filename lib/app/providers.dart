@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../features/notices/data/notice_mock_adapter.dart';
 import '../features/notices/data/notice_repository_impl.dart';
 import '../features/notices/data/read_state_store.dart';
-import '../features/notices/domain/demo_controls.dart';
+import 'demo_controls.dart';
 import '../features/notices/domain/notice_repository.dart';
 import '../features/preferences/domain/appearance_repository.dart';
 import '../features/preferences/data/appearance_repository_impl.dart';

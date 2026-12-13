@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-import '../domain/demo_controls.dart';
+import '../../../app/demo_controls.dart';
 import '../domain/notice_repository.dart';
 import 'read_state_store.dart';
 

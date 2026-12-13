@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Deterministic controls injected at the composition root; never random errors.
+/// Session-only demo configuration at the composition boundary, not domain state.
 class DemoControls extends ChangeNotifier {
   bool failNextLoad = false;
   bool failNextSave = false;

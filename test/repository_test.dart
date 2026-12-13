@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:notice_101/features/notices/data/notice_mock_adapter.dart';
 import 'package:notice_101/features/notices/data/notice_repository_impl.dart';
 import 'package:notice_101/features/notices/data/read_state_store.dart';
-import 'package:notice_101/features/notices/domain/demo_controls.dart';
+import 'package:notice_101/app/demo_controls.dart';
 import 'package:notice_101/features/notices/domain/notice_repository.dart';
 
 class MemoryStore implements ReadStateStore {
