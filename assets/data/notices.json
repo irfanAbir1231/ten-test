@@ -1,0 +1,126 @@
+{
+  "notices": [
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow’s Math class moves from 4 PM to 5 PM.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।",
+      "published_at": "09:45:00",
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।",
+      "published_at": "11:59:59",
+      "is_read": true
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার অনুস্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
+      "published_at": "16:00:01",
+      "is_read": false
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes and features.",
+      "body_bn": "সর্বশেষ সংশোধন ও ফিচার পেতে অ্যাপ আপডেট করুন।",
+      "published_at": "17:30:00",
+      "is_read": true
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday’s English class recording is now available.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।",
+      "published_at": "19:00:00",
+      "is_read": true
+    },
+    {
+      "id": "n_006",
+      "category": "exams",
+      "title_en": "Your exam preparation checklist",
+      "title_bn": "পরীক্ষার প্রস্তুতির তালিকা",
+      "body_en": "Bring your student ID, two pens, and a calculator. Review the practice questions before the test.",
+      "body_bn": "শিক্ষার্থী পরিচয়পত্র, দুটি কলম ও একটি ক্যালকুলেটর সঙ্গে আনুন। পরীক্ষার আগে অনুশীলনের প্রশ্নগুলো দেখে নিন।",
+      "published_at": "20:15:00",
+      "is_read": false,
+      "attachment": "https://en.wikipedia.org/wiki/Study_skills"
+    },
+    {
+      "id": "n_007",
+      "category": "classes",
+      "title_en": "A little extra help with Physics",
+      "title_bn": "পদার্থবিজ্ঞানে বাড়তি সহায়তা",
+      "body_en": "Join the optional Physics practice session at 6 PM. Bring any questions about motion and forces.",
+      "body_bn": "সন্ধ্যা ৬টায় পদার্থবিজ্ঞানের ঐচ্ছিক অনুশীলন ক্লাসে যোগ দিন। গতি ও বল নিয়ে আপনার প্রশ্নগুলো সঙ্গে আনুন।",
+      "published_at": "18:20:00",
+      "is_read": false
+    },
+    {
+      "id": "n_008",
+      "category": "general",
+      "title_en": "Make room for a reading break",
+      "title_bn": "পড়ার ফাঁকে একটু বিরতি",
+      "body_en": "Take a short break between study sessions. Rest your eyes, drink some water, and come back refreshed.",
+      "body_bn": "পড়াশোনার ফাঁকে ছোট বিরতি নিন। চোখকে বিশ্রাম দিন, পানি পান করুন এবং সতেজ হয়ে ফিরে আসুন।",
+      "published_at": "15:10:00",
+      "is_read": true
+    },
+    {
+      "id": "n_009",
+      "category": "classes",
+      "title_en": "Weekly study materials are here",
+      "title_bn": "সাপ্তাহিক পড়ার উপকরণ এসেছে",
+      "body_en": "The new practice guide covers this week’s English and Math lessons. Open the attachment for the reference page.",
+      "body_bn": "নতুন অনুশীলন নির্দেশিকায় এই সপ্তাহের ইংরেজি ও গণিতের পাঠ রয়েছে। তথ্যের পাতাটি দেখতে সংযুক্তি খুলুন।",
+      "published_at": "14:30:00",
+      "is_read": false,
+      "attachment": "https://en.wikipedia.org/wiki/Study_skills"
+    },
+    {
+      "id": "n_010",
+      "category": "exams",
+      "title_en": "Practice test results published",
+      "title_bn": "অনুশীলন পরীক্ষার ফল প্রকাশিত",
+      "body_en": "Your practice test results are ready. Review the questions you found challenging and discuss them in the next class.",
+      "body_bn": "অনুশীলন পরীক্ষার ফল প্রস্তুত। কঠিন মনে হওয়া প্রশ্নগুলো আবার দেখুন এবং পরের ক্লাসে আলোচনা করুন।",
+      "published_at": "13:00:00",
+      "is_read": true
+    },
+    {
+      "id": "n_011",
+      "category": "general",
+      "title_en": "We’d love to hear your ideas",
+      "title_bn": "আপনার মতামত জানতে চাই",
+      "body_en": "Share one thing that could make your learning experience better with your class teacher this week.",
+      "body_bn": "শেখার অভিজ্ঞতা আরও ভালো করতে পারে এমন একটি পরামর্শ এই সপ্তাহে আপনার শিক্ষককে জানান।",
+      "published_at": "10:20:00",
+      "is_read": false
+    },
+    {
+      "id": "n_012",
+      "category": "classes",
+      "title_en": "See you at the study circle",
+      "title_bn": "পাঠচক্রে দেখা হবে",
+      "body_en": "Our weekly study circle starts at 3 PM. Bring a friend and one question you would like to work through together.",
+      "body_bn": "সাপ্তাহিক পাঠচক্র বিকাল ৩টায় শুরু হবে। একজন বন্ধু ও একসঙ্গে সমাধান করতে চান এমন একটি প্রশ্ন নিয়ে আসুন।",
+      "published_at": "08:15:00",
+      "is_read": false
+    }
+  ]
+}
