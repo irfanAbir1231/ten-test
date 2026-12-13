@@ -60,6 +60,18 @@ void main() {
     await tester.tap(find.text('UNDO'));
     await frames(1000);
     await frames(400);
+
+    await tester.tap(find.byKey(const Key('settings')));
+    await frames(600);
+    await tester.tap(find.text('বাংলা'));
+    await frames(700);
+    await tester.tap(find.text('গাঢ়'));
+    await frames(700);
+    expect(Theme.of(context).brightness, Brightness.dark);
+    Navigator.of(context).pop();
+    await frames(600);
+    expect(find.text('নোটিশ'), findsOneWidget);
+
     final remaining =
         const Duration(seconds: 32) - DateTime.now().difference(started);
     if (remaining > Duration.zero) await frames(remaining.inMilliseconds);

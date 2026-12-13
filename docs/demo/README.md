@@ -1,10 +1,8 @@
 # Thirty-second demonstration
 
-This recording shows the initial UI, before the screenshot-matching redesign. It is retained as historical evidence only. No new video was generated for the redesign; the candidate will record the final demonstration.
-
 [Play or download the MP4](notice-101.mp4).
 
-This is native screen recording of the real application on an isolated Android emulator. It shows loading, immediate mark-read, the Unread filter, a deterministic failed save and Retry, Mark all read, caught up, and swipe/Undo. The harness activates the same fail-next-save mechanism exposed in debug preferences; failures are not random. Language and appearance variants are documented in the phone gallery.
+The recording shows the current app on an isolated Android emulator. It covers loading, inline expansion and immediate mark-read, the Unread filter, rollback and Retry, Mark all read, the caught-up screen, and swipe with Undo. It finishes in Bangla and dark mode. The harness activates the same fail-next-save setting exposed in debug Preferences.
 
 The native capture is normalized to 30 fps and exactly 30.00 seconds for the assessment. No UI states or interaction results were synthesized. The separate screenshot gallery uses one physical RMX3750 phone throughout.
 

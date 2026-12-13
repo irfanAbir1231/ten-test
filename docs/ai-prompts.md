@@ -106,3 +106,11 @@ hide the filter icon when there in no notice screen and retry screen
 ```
 
 The filter row appears only when the board has notices. On the empty and load error screens, the debug build keeps a long press on Notices as a way to undo a simulated state.
+
+## 008 - Record the updated app demo
+
+```text
+now make the video
+```
+
+Recorded the updated app on the Android emulator and refreshed the assessment demo in [docs/demo](demo/README.md).

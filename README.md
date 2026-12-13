@@ -10,9 +10,9 @@ A calm, bilingual student notice board. Open a notice in place, see read status 
   <img src="docs/screenshots/10-dark-bangla.png" width="240" alt="Bangla notices in dark mode">
 </p>
 
-[Screen gallery](docs/screenshots/README.md) · [Requirement evidence](docs/requirements.md)
+[Screen gallery](docs/screenshots/README.md) · [30-second demo](docs/demo/notice-101.mp4) · [Requirement evidence](docs/requirements.md)
 
-The current UI follows the assessment wireframes and supplied corrections: one Notices heading, cyan `#0891B2` actions, outlined wrapping filters, trailing New labels, and a custom navy/orange retry toast. The screenshot gallery reflects this redesign. The candidate will record the final video.
+The current UI follows the assessment wireframes and supplied corrections: one Notices heading, cyan `#0891B2` actions, outlined wrapping filters, trailing New labels, and a custom navy/orange retry toast. The screenshot gallery and demo show this design.
 
 ## Run
 
@@ -109,7 +109,7 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 
 The gallery run resets fictional read flags and appearance before it starts. See [verification results](docs/verification.md) for what was actually executed and any gaps. The GitHub workflow enforces generated-file consistency, formatting, localization parity, presentation imports, analysis, tests, Android integration, and APK build. Its actions are pinned to full commit SHAs and use read-only repository permissions.
 
-The existing recording documents the initial design; it has not been regenerated for the redesign, as requested. Optional recording tooling remains available for a dedicated emulator:
+To reproduce the current 30-second demo on a dedicated emulator:
 
 ```bash
 python -m pip install imageio-ffmpeg
