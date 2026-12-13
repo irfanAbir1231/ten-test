@@ -1,0 +1,46 @@
+# Verification record
+
+Date: 13 December 2026 (Asia/Dhaka). Results describe actual checks, not intended coverage.
+
+## Toolchain
+
+- Isolated Flutter **3.50.3 stable**, framework `493b58a7f9`.
+- Dart **3.14.3**.
+- Windows development host; primary gallery device **RMX3750**, Android 15, 1080 x 2400, 360 logical-pixel width.
+- Isolated `SanketAssistantLive` Android 15 emulator used for native recording, airplane-mode recovery, and process-restart verification.
+- Android Gradle configuration follows the current SDK template: Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17 target, explicit modern DSL/built-in Kotlin.
+
+## Executed automated checks
+
+| Check | Observed result |
+| --- | --- |
+| Freezed, JSON, and Riverpod code generation | Passed |
+| `dart analyze` | No issues found |
+| Translation parity and presentation import boundaries | Passed |
+| `flutter test --coverage` | **19 tests passed** |
+| Large-text Bangla layout at 200% on a 360-pixel viewport, including expanded actions | Passed after fixing header/metadata/action wrapping |
+| Swipe and Undo widget behavior | Passed |
+
+Repository tests exercise 12 bilingual fixture records, endpoint response shapes, unread queries, persistent read/unread hydration, one-shot failures, atomic batch/storage rollback, concurrent saves, offline recovery, and missing-collection empty state. Controller tests cover immediate updates, duplicate suppression, inline Unread retention, single/batch rollback, explicit Retry, stale-refresh protection, independent saves, and filter intersections. Widget tests cover the full five-second skeleton, initial error/recovery, distinct empty states, large Bangla text, and swipe/Undo.
+
+The analyzer found the new SDK's deprecation of `flutter/material.dart`; application imports now use `material_ui`. Its matching global delegates were added so Bangla Material controls are localized correctly.
+
+## Android and media
+
+- **Android debug APK:** built successfully locally and in GitHub Actions. Local output: `build/app/outputs/flutter-apk/app-debug.apk` (generated build output, intentionally not committed).
+- **Physical-phone integration:** `flutter drive` completed successfully on the RMX3750, covering open/read, persistent repository rehydration, failed single/batch saves, actual Retry button taps, empty/caught-up/error states, swipe/Undo, category attachment, language, and appearance. Bangla text and actual dark brightness are asserted before capture.
+- **Gallery:** 15 real screenshots on that same phone under `docs/screenshots/`. Captures wait for transitions to settle. No fabricated UI screenshots.
+- **Recording:** `docs/demo/notice-101.mp4`, exported to **00:00:30.00**, 30 fps, from native emulator screen recording. The demo test passed. Android timestamps are normalized and the recording is capped to 30 seconds; UI content is actual running app footage. `tool/record_demo.py` reproduces this with Python, ADB, and FFmpeg.
+- **Actual offline/reconnect:** airplane mode plus disabled Wi-Fi/mobile data on the isolated emulator produced the friendly load error. Restoring connectivity and tapping Retry loaded all 12 notices. The physical phone's network settings were not changed. Proof: [offline](verification/emulator-offline.png), [recovered](verification/emulator-recovered.png).
+- **Actual process restart:** in the ordinary app build, opening `n_001` changed the badge from 7 to 6. After force-stopping and relaunching the emulator app, the badge remained **6**, the first notice remained read, and expansion closed. Proof: [before](verification/restart-before.png), [after](verification/restart-after.png). This check did not reinstall or clear application data between the two observations.
+- **CI:** both `quality` and `android-integration` passed for the verified implementation at `55d907e`: [successful run](https://github.com/irfanAbir1231/ten-test/actions/runs/49081193318). The quality job includes a fresh checkout, generation diff, formatting, boundary/translation checks, `flutter analyze --fatal-infos`, all 19 tests, and APK build.
+
+Early CI exposed a rapid-transition `RenderAnimatedSize` layout error. Cards now use an explicit size-factor transition with hidden content excluded from interaction, focus, and semantics. The corrected device and CI flows passed. Earlier dependency-host HTTP 429 failures are handled by a maximum of three retries limited to network-download failures; ordinary test/code failures remain failures.
+
+## Explicit limits
+
+- No iOS build or device test has been run on this Windows host.
+- Connectivity is an interface-presence gate for a fictional server. It is not an internet-reachability or captive-portal detector.
+- A real process kill before save acknowledgement can discard an optimistic value. Confirmed flags are the persistence boundary.
+- Bundled fonts and the five-second mock delay do not require a remote API.
+- Full TalkBack traversal and contrast measurements require a separate manual review; large-text layout and semantic actions are implemented but do not alone prove complete accessibility conformance.

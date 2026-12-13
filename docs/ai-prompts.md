@@ -20,3 +20,19 @@ iv provided you the assessment file of me. imagine you are the best candidate fo
 ## Future entry format
 
 For each subsequent actual prompt record: sequential number, date, tool/model if known, exact prompt text, files or behavior affected, validation performed, and limitations. Include actual sub-agent prompts if any are used. No sub-agents were used for entry 001.
+
+## 002 - Implement and connect the repository
+
+- Date: 2026-12-13 (Asia/Dhaka)
+- Tool: Codex desktop assistant
+- Exact user prompt:
+
+```text
+now start the implementation
+[https://github.com/irfanAbir1231/ten-test](https://github.com/irfanAbir1231/ten-test)
+```
+
+- Scope: Build the planned Flutter application, add meaningful Git milestones, connect the supplied repository, implement tests/CI, and prepare submission evidence.
+- Work: Project bootstrap; current stable SDK isolation; Dio mock/repository/persistence; generated immutable models and controllers; bilingual themed notice UI; failure controls; requested bonuses; tests, CI, and documentation.
+- Validation: See `verification.md` for executed commands and evidence. Early tests found large-text Bangla overflow and localization delegate compatibility issues, which were fixed. Android configuration was updated from the initial installed-SDK template to versions supported by Flutter 3.50.3.
+- Disclosure: No sub-agents were used. Tool-call code edits were produced within this assistant session; no additional external AI prompts were sent.
