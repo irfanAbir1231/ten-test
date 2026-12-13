@@ -140,9 +140,15 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 5));
     await tester.pump();
-    container.read(noticesControllerProvider.notifier).toggleExpanded('a');
+    final controller = container.read(noticesControllerProvider.notifier);
+    expect(find.byType(SelectableText), findsNothing);
+    controller.toggleExpanded('a');
     await tester.pumpAndSettle();
+    expect(find.byType(SelectableText), findsOneWidget);
     expect(tester.takeException(), isNull);
+    controller.toggleExpanded('a');
+    await tester.pumpAndSettle();
+    expect(find.byType(SelectableText), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
   testWidgets('swipe marks read and Undo restores the previous state', (

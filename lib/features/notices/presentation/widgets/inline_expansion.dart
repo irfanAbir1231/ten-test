@@ -7,11 +7,11 @@ class InlineExpansion extends StatefulWidget {
     super.key,
     required this.expanded,
     required this.duration,
-    required this.child,
+    required this.builder,
   });
   final bool expanded;
   final Duration duration;
-  final Widget child;
+  final WidgetBuilder builder;
   @override
   State<InlineExpansion> createState() => _InlineExpansionState();
 }
@@ -22,7 +22,14 @@ class _InlineExpansionState extends State<InlineExpansion>
     vsync: this,
     value: widget.expanded ? 1 : 0,
     duration: widget.duration,
-  );
+  )..addStatusListener(_onAnimationStatus);
+
+  void _onAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed && !widget.expanded) {
+      setState(() {});
+    }
+  }
+
   @override
   void didUpdateWidget(covariant InlineExpansion oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -39,15 +46,24 @@ class _InlineExpansionState extends State<InlineExpansion>
   }
 
   @override
-  Widget build(BuildContext context) => SizeTransition(
-    sizeFactor: _controller,
-    alignment: Alignment.topCenter,
-    child: IgnorePointer(
-      ignoring: !widget.expanded,
-      child: ExcludeSemantics(
-        excluding: !widget.expanded,
-        child: ExcludeFocus(excluding: !widget.expanded, child: widget.child),
+  Widget build(BuildContext context) {
+    // A collapsed card has no body layout, selection state, or text measurement.
+    if (!widget.expanded && _controller.isDismissed) {
+      return const SizedBox.shrink();
+    }
+    return SizeTransition(
+      sizeFactor: _controller,
+      alignment: Alignment.topCenter,
+      child: IgnorePointer(
+        ignoring: !widget.expanded,
+        child: ExcludeSemantics(
+          excluding: !widget.expanded,
+          child: ExcludeFocus(
+            excluding: !widget.expanded,
+            child: widget.builder(context),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

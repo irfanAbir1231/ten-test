@@ -26,6 +26,18 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
   late final _arrival = AnimationController(vsync: this, value: 1);
   late final _opacity = _arrival.drive(CurveTween(curve: Curves.easeOut));
 
+  bool _artworkWarmed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_artworkWarmed) return;
+    _artworkWarmed = true;
+    for (final artwork in NoticeArtwork.values) {
+      unawaited(precacheImage(artwork.image, context));
+    }
+  }
+
   @override
   void dispose() {
     _arrival.dispose();
@@ -82,6 +94,8 @@ class _NoticesPageState extends ConsumerState<NoticesPage>
                 onRefresh: controller.load,
                 child: CustomScrollView(
                   key: const PageStorageKey('notice-scroll'),
+                  // Lay out nearby cards before a fast fling reaches them.
+                  scrollCacheExtent: const ScrollCacheExtent.viewport(.75),
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     if (hasList || !state.loading)

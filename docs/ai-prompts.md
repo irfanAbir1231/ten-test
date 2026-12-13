@@ -87,3 +87,14 @@ keep the bangla translation size in way so that the ui doesnt need to be changed
 ```
 
 The filter layout uses shared dimensions, the cards reserve space for both translations, and Mark all read aligns with the right edge of the cards.
+
+## 006 - Investigate and fix scroll jerks
+
+- Date: 2026-12-13 (Asia/Dhaka)
+- Tool: Codex desktop assistant
+
+```text
+scrolling isnt smooth right now\..it jerks a bit.. find out the issue and fix it
+```
+
+Profiled matching swipe sequences on the connected Android phone before and after simplifying card rendering and deferring collapsed content. The measurements are in [verification.md](verification.md).

@@ -15,6 +15,17 @@ Date: 13 December 2026 (Asia/Dhaka). Results describe actual checks, not intende
 - The phone test also checks that the first card and Exams chip retain their bounds when switching to Bangla, and that the Mark all read text aligns with the card's right edge in both languages.
 - No replacement video was made, at the user's request. Recording and emulator evidence below describe the earlier implementation; the current phone gallery shows the redesign.
 
+## Scroll profiling
+
+The RMX3750 reported 60 Hz for both profile APKs. After the board loaded, ADB sent six alternating vertical swipes, followed by ten more. Each swipe traveled 1,300 physical pixels in 160 ms. Flutter's `FrameTiming` reports supplied the 95th-percentile times below.
+
+| Swipe set | UI before | UI after | Raster before | Raster after |
+| --- | ---: | ---: | ---: | ---: |
+| First six | 1.91 ms | 1.32 ms | 7.62 ms | 4.18 ms |
+| Next ten | 3.35 ms | 1.22 ms | 5.85 ms | 4.84 ms |
+
+Neither profile run recorded a UI or raster stage above 16.7 ms. This comparison measures the work per frame on this phone, separate from the performance of the debug APK. The fix also keeps collapsed details out of layout, including after the closing animation. A widget test checks that the selectable body is mounted only while needed.
+
 ## Toolchain
 
 - Isolated Flutter **3.50.3 stable**, framework `493b58a7f9`.
