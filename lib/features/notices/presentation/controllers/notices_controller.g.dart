@@ -41,7 +41,7 @@ final class NoticesControllerProvider
   }
 }
 
-String _$noticesControllerHash() => r'ccdb66f1101f2429e5b9c1d2ee3aa400946c594e';
+String _$noticesControllerHash() => r'1916e82d5e2264dfef9b7f2ee6337e35fc38472f';
 
 abstract class _$NoticesController extends $Notifier<NoticesState> {
   NoticesState build();

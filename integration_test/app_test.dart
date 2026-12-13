@@ -1,4 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:notice_101/main.dart' as app;
 import 'package:notice_101/app/providers.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_controller.dart';
-import 'package:notice_101/features/preferences/presentation/preferences_controller.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -37,11 +35,24 @@ void main() {
       }
       await tester.pump(const Duration(seconds: 6));
       await tester.pumpAndSettle();
-      final context = tester.element(find.byKey(const Key('settings')));
+      final context = tester.element(find.byKey(const Key('notices-app-bar')));
       final container = ProviderScope.containerOf(context);
       final controller = container.read(noticesControllerProvider.notifier);
       expect(container.read(noticesControllerProvider).notices, hasLength(12));
       if (screenshots) await capture('02-all');
+      final appBar = find.byKey(const Key('notices-app-bar'));
+      final barPosition = tester.getTopLeft(appBar);
+      final scroll = find.byType(CustomScrollView);
+      await tester.drag(scroll, const Offset(0, -330));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(appBar), barPosition);
+      expect(find.byKey(const Key('mark-all')).hitTestable(), findsOneWidget);
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      expect(position.pixels, greaterThan(0));
+      position.jumpTo(0);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('card-n_001')));
       await tester.pump(const Duration(milliseconds: 250));
       expect(container.read(noticesControllerProvider).unreadCount, 6);
@@ -76,9 +87,9 @@ void main() {
         container.read(noticesControllerProvider).event?.message,
         'read_failed',
       );
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('RETRY'), findsOneWidget);
       if (screenshots) await capture('04-save-rollback');
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.text('RETRY'));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(
@@ -130,7 +141,7 @@ void main() {
         isFalse,
       );
       if (screenshots) await capture('08b-swipe-undo');
-      await tester.tap(find.text('Undo'));
+      await tester.tap(find.text('UNDO'));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(
@@ -148,22 +159,43 @@ void main() {
       await tester.pumpAndSettle();
       if (screenshots) await capture('08c-attachment-category');
       controller.filterCategory('all');
-      await tester.ensureVisible(find.byKey(const Key('settings')));
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('settings')),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
 
-      await context.setLocale(const Locale('bn'));
+      Future<void> openPreferences() async {
+        await tester.tap(find.byKey(const Key('settings')));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> closePreferences() async {
+        Navigator.of(context).pop();
+        await tester.pumpAndSettle();
+      }
+
+      await openPreferences();
+      await tester.tap(find.text('বাংলা'));
       await tester.pumpAndSettle();
+      expect(find.text('পছন্দসমূহ'), findsOneWidget);
+      await closePreferences();
       expect(find.text('নোটিশ'), findsOneWidget);
       if (screenshots) await capture('09-bangla');
-      await container.read(appearanceProvider.notifier).select(ThemeMode.dark);
+      await openPreferences();
+      await tester.tap(find.text('গাঢ়'));
       await tester.pumpAndSettle();
       expect(Theme.of(context).brightness, Brightness.dark);
+      await closePreferences();
       if (screenshots) await capture('10-dark-bangla');
-      await context.setLocale(const Locale('en'));
+      await openPreferences();
+      await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
+      await closePreferences();
+      expect(find.text('Notices'), findsOneWidget);
       if (screenshots) await capture('11-dark');
-      await tester.tap(find.byKey(const Key('settings')));
-      await tester.pumpAndSettle();
+      await openPreferences();
       if (screenshots) await capture('12-preferences');
       expect(tester.takeException(), isNull);
     },

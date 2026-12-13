@@ -27,6 +27,7 @@ class TestLoader extends AssetLoader {
 
 class DelayedRepository implements NoticeRepository {
   bool fail = false;
+  bool failSave = false;
   List<Notice> items = notices;
   @override
   Future<List<Notice>> load({bool unreadOnly = false}) async {
@@ -36,7 +37,10 @@ class DelayedRepository implements NoticeRepository {
   }
 
   @override
-  Future<void> setRead(String id, bool value) async {}
+  Future<void> setRead(String id, bool value) async {
+    if (failSave) throw const NoticeException(NoticeFailure.save);
+  }
+
   @override
   Future<void> markAllRead() async {}
 }
@@ -84,7 +88,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump();
     expect(find.byKey(const Key('skeleton-0')), findsNothing);
-    expect(find.byKey(const Key('card-a')), findsOneWidget);
+    final firstCard = find.byKey(const Key('card-a'));
+    expect(firstCard, findsOneWidget);
+    final fade = find.ancestor(
+      of: firstCard,
+      matching: find.byType(SliverFadeTransition),
+    );
+    await tester.pump(const Duration(milliseconds: 80));
+    final opacity = tester.widget<SliverFadeTransition>(fade).opacity;
+    expect(opacity.value, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(opacity.value, 1);
     await tester.pumpWidget(const SizedBox.shrink());
   });
   testWidgets('initial error has explicit Retry and recovers', (tester) async {
@@ -143,13 +157,55 @@ void main() {
       container.read(noticesControllerProvider).notices.first.isRead,
       isTrue,
     );
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.text('UNDO'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(
       container.read(noticesControllerProvider).notices.first.isRead,
       isFalse,
     );
     await tester.pump(const Duration(seconds: 5));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+  testWidgets(
+    'reference layout has one heading, four chips and a trailing New tag',
+    (tester) async {
+      await mount(tester, DelayedRepository());
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(find.text('Notices'), findsOneWidget);
+      expect(find.text('notice / 101'), findsNothing);
+      expect(find.text('A little clarity for your school day.'), findsNothing);
+      expect(find.text('ALL NOTICES'), findsNothing);
+      for (final label in ['All', 'Unread', 'Exams', 'Classes']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      final title = tester.getRect(find.text('Class'));
+      final tag = tester.getRect(find.text('New').first);
+      expect(tag.left, greaterThan(title.right));
+      final action = tester.widget<Text>(find.text('Mark all read'));
+      expect(action.style?.color, const Color(0xff0891b2));
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+  testWidgets('rollback uses the custom navy toast and orange RETRY action', (
+    tester,
+  ) async {
+    final repository = DelayedRepository()..failSave = true;
+    final container = await mount(tester, repository);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    container.read(noticesControllerProvider.notifier).toggleExpanded('a');
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't mark as read"), findsOneWidget);
+    final panel = tester.widget<Container>(
+      find.byKey(const Key('notice-toast')),
+    );
+    expect((panel.decoration as BoxDecoration).color, const Color(0xff252b3b));
+    final button = tester.widget<TextButton>(
+      find.ancestor(of: find.text('RETRY'), matching: find.byType(TextButton)),
+    );
+    expect(button.style?.foregroundColor?.resolve({}), const Color(0xffffb45c));
+    await tester.pump(const Duration(seconds: 7));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

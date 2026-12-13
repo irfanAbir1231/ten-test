@@ -8,37 +8,58 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/theme.dart';
 import '../../../preferences/presentation/widgets/preferences_sheet.dart';
 import '../../domain/notice.dart';
-import '../../domain/notice_repository.dart';
 import '../controllers/notices_controller.dart';
 import '../controllers/notices_state.dart';
 import '../widgets/board_states.dart';
 import '../widgets/notice_card.dart';
+import '../widgets/notice_toast.dart';
 
-class NoticesPage extends ConsumerWidget {
+class NoticesPage extends ConsumerStatefulWidget {
   const NoticesPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NoticesPage> createState() => _NoticesPageState();
+}
+
+class _NoticesPageState extends ConsumerState<NoticesPage>
+    with SingleTickerProviderStateMixin {
+  late final _arrival = AnimationController(vsync: this, value: 1);
+  late final _opacity = _arrival.drive(CurveTween(curve: Curves.easeOut));
+
+  @override
+  void dispose() {
+    _arrival.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(noticesControllerProvider);
     final controller = ref.read(noticesControllerProvider.notifier);
-    final t = context.tokens;
-    final c = context.colors;
+    final hasList = state.notices.isNotEmpty;
     ref.listen<NoticesState>(noticesControllerProvider, (previous, next) {
+      if (previous?.loading == true && !next.loading) {
+        final duration = context.motion;
+        if (duration != Duration.zero) {
+          _arrival.duration = duration;
+          _arrival.forward(from: 0);
+        }
+      } else if (next.loading) {
+        _arrival.value = 1;
+      }
       if (next.event != null &&
           previous?.event?.sequence != next.event!.sequence) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(
-              content: Semantics(
-                liveRegion: true,
-                child: Text(next.event!.message.tr()),
-              ),
-              duration: const Duration(seconds: 6),
-              action: SnackBarAction(
-                label: 'retry'.tr(),
-                onPressed: () => next.event!.retry?.call(),
-              ),
+            noticeToast(
+              context,
+              message: next.event!.message.tr(context: context),
+              action: 'retry'.tr(context: context),
+              onAction: () {
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                next.event!.retry?.call();
+              },
             ),
           );
       }
@@ -51,7 +72,9 @@ class NoticesPage extends ConsumerWidget {
         }
       },
       child: Scaffold(
+        appBar: _appBar(context, state),
         body: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
@@ -61,250 +84,12 @@ class NoticesPage extends ConsumerWidget {
                   key: const PageStorageKey('notice-scroll'),
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(t.large, t.gap, t.large, 0),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: BoxDecoration(
-                                    color: c.primary,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Icon(
-                                    Icons.campaign_rounded,
-                                    color: c.onPrimary,
-                                    size: 21,
-                                  ),
-                                ),
-                                SizedBox(width: t.small),
-                                Flexible(
-                                  child: Text(
-                                    'app_name'.tr(),
-                                    style: context.type.labelLarge?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -.3,
-                                    ),
-                                  ),
-                                ),
-                                const Spacer(),
-                                IconButton(
-                                  key: const Key('settings'),
-                                  tooltip: 'preferences'.tr(),
-                                  onPressed: () =>
-                                      showBoardPreferences(context, ref),
-                                  icon: const Icon(
-                                    Icons.tune_rounded,
-                                    size: 22,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: t.large),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    'notices'.tr(),
-                                    style: context.type.headlineLarge,
-                                  ),
-                                ),
-                                SizedBox(width: t.small + 2),
-                                Semantics(
-                                  label: 'unread_count'.tr(
-                                    namedArgs: {
-                                      'count': state.unreadCount.toString(),
-                                    },
-                                  ),
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: t.small + 3,
-                                      vertical: t.small - 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: c.primaryContainer,
-                                      borderRadius: BorderRadius.circular(
-                                        t.radius,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      NumberFormat.decimalPattern(
-                                        context.locale.languageCode,
-                                      ).format(state.unreadCount),
-                                      key: const Key('unread-count'),
-                                      style: context.type.titleSmall?.copyWith(
-                                        color: c.primary,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: t.small),
-                            Text(
-                              'subtitle'.tr(),
-                              style: context.type.bodyMedium?.copyWith(
-                                color: c.onSurfaceVariant,
-                              ),
-                            ),
-                            SizedBox(height: t.large),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _tab(
-                                    context,
-                                    'all',
-                                    !state.unreadOnly,
-                                    () => controller.filterUnread(false),
-                                  ),
-                                ),
-                                SizedBox(width: t.small),
-                                Expanded(
-                                  child: _tab(
-                                    context,
-                                    'unread',
-                                    state.unreadOnly,
-                                    () => controller.filterUnread(true),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: t.small),
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: [
-                                  for (final category in [
-                                    'all',
-                                    'classes',
-                                    'exams',
-                                    'general',
-                                  ])
-                                    Padding(
-                                      padding: EdgeInsets.only(right: t.small),
-                                      child: ChoiceChip(
-                                        key: Key('category-$category'),
-                                        showCheckmark: false,
-                                        avatar: category == 'all'
-                                            ? null
-                                            : Icon(
-                                                categoryIcon(category),
-                                                size: 16,
-                                              ),
-                                        label: Text('category_$category'.tr()),
-                                        selected: state.category == category,
-                                        onSelected: (_) =>
-                                            controller.filterCategory(category),
-                                        labelStyle: context.type.labelMedium
-                                            ?.copyWith(
-                                              color: state.category == category
-                                                  ? c.primary
-                                                  : c.onSurfaceVariant,
-                                            ),
-                                        selectedColor: c.primaryContainer,
-                                        backgroundColor:
-                                            c.surfaceContainerLowest,
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: t.small,
-                                          vertical: t.small - 2,
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.symmetric(vertical: t.small),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      (state.loading
-                                              ? 'loading'
-                                              : state.unreadOnly
-                                              ? 'unread_notices'
-                                              : 'all_notices')
-                                          .tr(),
-                                      style: context.type.labelMedium?.copyWith(
-                                        color: c.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ),
-                                  Tooltip(
-                                    message: 'mark_all_scope'.tr(),
-                                    child:
-                                        MediaQuery.textScalerOf(context)
-                                                .scale(1) >
-                                            1.3
-                                        ? IconButton(
-                                            key: const Key('mark-all'),
-                                            tooltip: 'mark_all'.tr(),
-                                            onPressed:
-                                                state.loading ||
-                                                    state.unreadCount == 0 ||
-                                                    state.pending.isNotEmpty
-                                                ? null
-                                                : controller.markAllRead,
-                                            icon: const Icon(
-                                              Icons.done_all_rounded,
-                                            ),
-                                          )
-                                        : TextButton.icon(
-                                            key: const Key('mark-all'),
-                                            onPressed:
-                                                state.loading ||
-                                                    state.unreadCount == 0 ||
-                                                    state.pending.isNotEmpty
-                                                ? null
-                                                : controller.markAllRead,
-                                            icon: const Icon(
-                                              Icons.done_all_rounded,
-                                              size: 17,
-                                            ),
-                                            label: Text(
-                                              'mark_all'.tr(),
-                                              style: context.type.labelMedium,
-                                            ),
-                                          ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    ..._content(context, ref, state),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.all(t.large),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.check_circle_outline_rounded,
-                              size: 14,
-                              color: c.onSurfaceVariant,
-                            ),
-                            SizedBox(width: t.small),
-                            Flexible(
-                              child: Text(
-                                'footer'.tr(),
-                                textAlign: TextAlign.center,
-                                style: context.type.labelSmall?.copyWith(
-                                  color: c.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                    if (hasList || !state.loading)
+                      _filters(context, state, showChips: hasList),
+                    ..._content(context, ref, state).map(
+                      (sliver) => SliverFadeTransition(
+                        opacity: _opacity,
+                        sliver: sliver,
                       ),
                     ),
                   ],
@@ -317,40 +102,201 @@ class NoticesPage extends ConsumerWidget {
     );
   }
 
-  Widget _tab(
-    BuildContext context,
-    String text,
-    bool selected,
-    VoidCallback tap,
-  ) => Semantics(
-    selected: selected,
-    button: true,
-    child: Material(
-      color: selected
-          ? context.colors.onSurface
-          : context.colors.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(context.tokens.radius),
-      child: InkWell(
-        onTap: tap,
-        borderRadius: BorderRadius.circular(context.tokens.radius),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.tokens.large,
-            vertical: context.tokens.gap - 2,
-          ),
-          child: Text(
-            text.tr(),
-            style: context.type.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: selected
-                  ? context.colors.surface
-                  : context.colors.onSurfaceVariant,
+  PreferredSizeWidget _appBar(BuildContext context, NoticesState state) {
+    final c = context.colors;
+    final t = context.tokens;
+    final hasList = state.notices.isNotEmpty;
+    final enabled =
+        !state.loading && state.unreadCount > 0 && state.pending.isEmpty;
+    final scaler = MediaQuery.textScalerOf(context);
+    return AppBar(
+      key: const Key('notices-app-bar'),
+      automaticallyImplyLeading: false,
+      scrolledUnderElevation: 0,
+      toolbarHeight: (scaler.scale(20) * 2.5 + 12).clamp(60.0, double.infinity),
+      flexibleSpace: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: t.gap),
+              child: Row(
+                children: [
+                  Flexible(
+                    flex: 5,
+                    child: Text(
+                      'notices'.tr(context: context),
+                      style: context.type.headlineSmall,
+                    ),
+                  ),
+                  if (hasList) ...[
+                    SizedBox(width: t.small),
+                    Semantics(
+                      label: 'unread_count'.tr(
+                        context: context,
+                        namedArgs: {'count': state.unreadCount.toString()},
+                      ),
+                      excludeSemantics: true,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.primaryContainer,
+                          borderRadius: BorderRadius.circular(t.radius),
+                        ),
+                        child: Text(
+                          NumberFormat.decimalPattern(
+                            Localizations.localeOf(context).languageCode,
+                          ).format(state.unreadCount),
+                          key: const Key('unread-count'),
+                          style: context.type.labelSmall?.copyWith(
+                            color: c.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: t.small),
+                    Expanded(
+                      flex: 6,
+                      child: TextButton(
+                        key: const Key('mark-all'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: c.primary,
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 48),
+                          alignment: AlignmentDirectional.centerEnd,
+                        ),
+                        onPressed: enabled
+                            ? ref
+                                  .read(noticesControllerProvider.notifier)
+                                  .markAllRead
+                            : null,
+                        child: Text(
+                          'mark_all'.tr(context: context),
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontSize: 20,
+                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                            color: enabled
+                                ? c.primary
+                                : c.primary.withValues(alpha: .45),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _filters(
+    BuildContext context,
+    NoticesState state, {
+    required bool showChips,
+  }) {
+    final t = context.tokens;
+    final controller = ref.read(noticesControllerProvider.notifier);
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(t.gap, t.small, t.gap, t.small + 4),
+      sliver: SliverToBoxAdapter(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showChips)
+              Expanded(
+                child: Wrap(
+                  spacing: t.small,
+                  runSpacing: t.small,
+                  children: [
+                    _filter(
+                      context,
+                      'all',
+                      !state.unreadOnly && state.category == 'all',
+                      () => controller.selectFilter(),
+                    ),
+                    _filter(
+                      context,
+                      'unread',
+                      state.unreadOnly && state.category == 'all',
+                      () => controller.selectFilter(unreadOnly: true),
+                    ),
+                    _filter(
+                      context,
+                      'category_exams',
+                      state.category == 'exams',
+                      () => controller.selectFilter(category: 'exams'),
+                      key: const Key('category-exams'),
+                    ),
+                    _filter(
+                      context,
+                      'category_classes',
+                      state.category == 'classes',
+                      () => controller.selectFilter(category: 'classes'),
+                      key: const Key('category-classes'),
+                    ),
+                  ],
+                ),
+              ),
+            if (!showChips) const Spacer(),
+            IconButton(
+              key: const Key('settings'),
+              tooltip: 'preferences'.tr(context: context),
+              icon: const Icon(Icons.tune_rounded),
+              color: context.colors.primary,
+              onPressed: () => showBoardPreferences(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _filter(
+    BuildContext context,
+    String label,
+    bool selected,
+    VoidCallback onTap, {
+    Key? key,
+  }) {
+    final c = context.colors;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        key: key,
+        color: selected ? c.primary : c.surface,
+        shape: StadiumBorder(
+          side: BorderSide(color: selected ? c.primary : c.outline, width: 2),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.tokens.gap,
+              vertical: 5,
+            ),
+            child: Text(
+              label.tr(context: context),
+              style: context.type.labelLarge?.copyWith(
+                color: selected ? c.onPrimary : c.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   List<Widget> _content(
     BuildContext context,
@@ -362,7 +308,7 @@ class NoticesPage extends ConsumerWidget {
     if (state.loading) {
       return [
         SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: t.large),
+          padding: EdgeInsets.symmetric(horizontal: t.gap),
           sliver: SliverList.separated(
             itemCount: 5,
             itemBuilder: (_, index) =>
@@ -378,11 +324,9 @@ class NoticesPage extends ConsumerWidget {
           hasScrollBody: false,
           child: BoardMessage(
             key: const Key('load-error'),
-            icon: Icons.wifi_off_rounded,
+            icon: Icons.warning_amber_rounded,
             title: 'load_error_title',
-            body: state.error == NoticeFailure.offline
-                ? 'offline'
-                : 'load_error_body',
+            body: 'load_error_body',
             action: 'retry',
             error: true,
             onAction: controller.load,
@@ -390,13 +334,15 @@ class NoticesPage extends ConsumerWidget {
         ),
       ];
     }
-    if (state.visible.isEmpty) {
+    final visible = state.visible;
+    if (visible.isEmpty) {
       final filtered = state.category != 'all';
       return [
         SliverFillRemaining(
           hasScrollBody: false,
           child: BoardMessage(
             key: const Key('empty-state'),
+            showAction: false,
             icon: state.unreadOnly
                 ? Icons.task_alt_rounded
                 : Icons.inbox_outlined,
@@ -428,21 +374,24 @@ class NoticesPage extends ConsumerWidget {
         ),
       ];
     }
+    final indices = {for (var i = 0; i < visible.length; i++) visible[i].id: i};
     return [
       SliverPadding(
-        padding: EdgeInsets.symmetric(horizontal: t.large),
+        padding: EdgeInsets.fromLTRB(t.gap, 0, t.gap, t.gap),
         sliver: SliverList.separated(
-          itemCount: state.visible.length,
+          itemCount: visible.length,
+          findItemIndexCallback: (key) =>
+              indices[(key as ValueKey<String>).value],
           separatorBuilder: (_, _) => SizedBox(height: t.gap - 4),
           itemBuilder: (context, index) {
-            final notice = state.visible[index];
+            final notice = visible[index];
             return Dismissible(
               key: ValueKey(notice.id),
               direction: state.pending.isNotEmpty
                   ? DismissDirection.none
                   : DismissDirection.horizontal,
               confirmDismiss: (_) async {
-                _toggleRead(context, ref, notice);
+                _toggleRead(this.context, ref, notice);
                 return false;
               },
               background: _swipeBackground(context, notice),
@@ -453,9 +402,9 @@ class NoticesPage extends ConsumerWidget {
                 expanded: state.expandedId == notice.id,
                 pending: state.pending.contains(notice.id),
                 onTap: () => controller.toggleExpanded(notice.id),
-                onToggleRead: () => _toggleRead(context, ref, notice),
+                onToggleRead: () => _toggleRead(this.context, ref, notice),
                 onAttachment: () =>
-                    _openAttachment(context, notice.attachment!),
+                    _openAttachment(this.context, notice.attachment!),
               ),
             );
           },
@@ -485,7 +434,7 @@ class NoticesPage extends ConsumerWidget {
         SizedBox(width: context.tokens.small),
         Flexible(
           child: Text(
-            (n.isRead ? 'mark_unread' : 'mark_read').tr(),
+            (n.isRead ? 'mark_unread' : 'mark_read').tr(context: context),
             style: TextStyle(color: context.colors.primary),
           ),
         ),
@@ -505,27 +454,29 @@ class NoticesPage extends ConsumerWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text((notice.isRead ? 'marked_unread' : 'marked_read').tr()),
-          duration: const Duration(seconds: 5),
-          action: SnackBarAction(
-            label: 'undo'.tr(),
-            onPressed: () async {
-              final receipt = await future;
-              if (!context.mounted ||
-                  !receipt.success ||
-                  controller.revisionFor(notice.id) != receipt.revision) {
-                return;
-              }
-              final current = ref
-                  .read(noticesControllerProvider)
-                  .notices
-                  .where((n) => n.id == notice.id);
-              if (current.isNotEmpty && current.first.isRead != notice.isRead) {
-                await controller.setRead(notice.id, notice.isRead);
-              }
-            },
+        noticeToast(
+          context,
+          message: (notice.isRead ? 'marked_unread' : 'marked_read').tr(
+            context: context,
           ),
+          duration: const Duration(seconds: 5),
+          action: 'undo'.tr(context: context),
+          onAction: () async {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            final receipt = await future;
+            if (!context.mounted ||
+                !receipt.success ||
+                controller.revisionFor(notice.id) != receipt.revision) {
+              return;
+            }
+            final current = ref
+                .read(noticesControllerProvider)
+                .notices
+                .where((n) => n.id == notice.id);
+            if (current.isNotEmpty && current.first.isRead != notice.isRead) {
+              await controller.setRead(notice.id, notice.isRead);
+            }
+          },
         ),
       );
   }
@@ -541,8 +492,9 @@ class NoticesPage extends ConsumerWidget {
       launched = false;
     }
     if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('attachment_failed'.tr())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        noticeToast(context, message: 'attachment_failed'.tr(context: context)),
+      );
     }
   }
 }

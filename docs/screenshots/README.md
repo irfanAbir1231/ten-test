@@ -1,5 +1,7 @@
 # Device state gallery
 
+Regenerated on 13 December 2026 after the screenshot-matching redesign. Tap the sliders icon beside the filter chips to open the preferences shown in the last image.
+
 All images in this gallery are actual running Flutter UI captured on the same RMX3750 Android 15 phone at 1080 x 2400. Each capture waits for the relevant transition to settle; the initial skeleton intentionally remains animated.
 
 | State | Screenshot |

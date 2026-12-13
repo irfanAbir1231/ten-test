@@ -44,22 +44,30 @@ ThemeData boardTheme(Brightness brightness) {
         seedColor: const Color(0xff0891b2),
         brightness: brightness,
       ).copyWith(
-        primary: dark ? const Color(0xff6ed8ed) : const Color(0xff00758f),
-        surface: dark ? const Color(0xff102329) : const Color(0xfff6f9f9),
-        onSurface: dark ? const Color(0xffe4eff1) : const Color(0xff0f2530),
+        primary: const Color(0xff0891b2),
+        onPrimary: Colors.white,
+        surface: dark ? const Color(0xff111722) : Colors.white,
+        onSurface: dark ? const Color(0xffedf0f6) : const Color(0xff222837),
+        onSurfaceVariant: dark
+            ? const Color(0xffa5aec1)
+            : const Color(0xff7d889f),
         surfaceContainerLowest: dark ? const Color(0xff162e35) : Colors.white,
         primaryContainer: dark
             ? const Color(0xff124651)
-            : const Color(0xffe6f6fa),
+            : const Color(0xffdfeff3),
         outlineVariant: dark
             ? const Color(0xff324b52)
-            : const Color(0xffdce6e8),
+            : const Color(0xffdde2ed),
+        outline: dark ? const Color(0xffa5aec1) : const Color(0xff7d889f),
+        inverseSurface: const Color(0xff252b3b),
+        onInverseSurface: Colors.white,
+        inversePrimary: const Color(0xffffb45c),
       );
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     brightness: brightness,
-    fontFamily: 'Manrope',
+    fontFamily: 'Inter',
     fontFamilyFallback: const ['NotoSansBengali'],
     scaffoldBackgroundColor: scheme.surface,
     extensions: const [BoardTokens()],
@@ -84,16 +92,18 @@ ThemeData boardTheme(Brightness brightness) {
       ),
       headlineSmall: TextStyle(
         fontSize: 24,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -.6,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
       ),
       titleMedium: TextStyle(
-        fontSize: 16,
+        fontSize: 20,
         fontWeight: FontWeight.w700,
-        height: 1.4,
+        height: 1.3,
       ),
-      bodyMedium: TextStyle(fontSize: 14, height: 1.6),
-      labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+      bodyLarge: TextStyle(fontSize: 20, height: 1.25),
+      bodyMedium: TextStyle(fontSize: 16, height: 1.5),
+      labelLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w400),
+      labelMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
     ),
   );
 }

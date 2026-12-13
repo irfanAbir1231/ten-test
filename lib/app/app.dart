@@ -21,14 +21,18 @@ final routerProvider = Provider((ref) {
   return router;
 });
 
+final _lightTheme = boardTheme(Brightness.light);
+final _darkTheme = boardTheme(Brightness.dark);
+
 class NoticeApp extends ConsumerWidget {
   const NoticeApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    onGenerateTitle: (context) => 'app_name'.tr(),
+    onGenerateTitle: (context) => 'app_name'.tr(context: context),
     debugShowCheckedModeBanner: false,
-    theme: boardTheme(Brightness.light),
-    darkTheme: boardTheme(Brightness.dark),
+    theme: _lightTheme,
+    darkTheme: _darkTheme,
+    themeAnimationDuration: Duration.zero,
     themeMode: ref.watch(appearanceProvider),
     locale: context.locale,
     supportedLocales: context.supportedLocales,

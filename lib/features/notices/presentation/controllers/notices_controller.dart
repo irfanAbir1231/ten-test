@@ -73,6 +73,16 @@ class NoticesController extends _$NoticesController {
     }
   }
 
+  void selectFilter({String category = 'all', bool unreadOnly = false}) {
+    if (state.category == category && state.unreadOnly == unreadOnly) return;
+    state = state.copyWith(
+      category: category,
+      unreadOnly: unreadOnly,
+      expandedId: null,
+      retainedId: null,
+    );
+  }
+
   void filterUnread(bool value) => state = state.copyWith(
     unreadOnly: value,
     expandedId: null,

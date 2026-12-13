@@ -26,7 +26,7 @@ void main() {
     final started = DateTime.now();
     await frames(6000);
     await frames(400);
-    final context = tester.element(find.byKey(const Key('settings')));
+    final context = tester.element(find.byKey(const Key('notices-app-bar')));
     final container = ProviderScope.containerOf(context);
     await tester.tap(find.byKey(const Key('card-n_001')));
     await frames(1000);
@@ -37,8 +37,8 @@ void main() {
     await tester.tap(find.byKey(const Key('card-n_003')));
     await frames(1000);
     await frames(400);
-    expect(find.text('Retry'), findsOneWidget);
-    await tester.tap(find.text('Retry'));
+    expect(find.text('RETRY'), findsOneWidget);
+    await tester.tap(find.text('RETRY'));
     await frames(1000);
     await frames(400);
     await tester.tap(find.text('All'));
@@ -57,7 +57,7 @@ void main() {
     );
     await frames(1000);
     await frames(400);
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.text('UNDO'));
     await frames(1000);
     await frames(400);
     final remaining =

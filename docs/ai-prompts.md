@@ -1,6 +1,6 @@
 # AI prompt log
 
-Record actual prompts in chronological order. Append new entries during implementation; do not reconstruct a fictional history. This file starts with the planning request only. No application code has been implemented at this stage.
+Actual prompts are recorded chronologically below, with their scope and validation. Earlier entries describe the state at the time of that request.
 
 ## 001 - Assessment review and implementation planning
 
@@ -36,3 +36,43 @@ now start the implementation
 - Work: Project bootstrap; current stable SDK isolation; Dio mock/repository/persistence; generated immutable models and controllers; bilingual themed notice UI; failure controls; requested bonuses; tests, CI, and documentation.
 - Validation: See `verification.md` for executed commands and evidence. Early tests found large-text Bangla overflow and localization delegate compatibility issues, which were fixed. Android configuration was updated from the initial installed-SDK template to versions supported by Flutter 3.50.3.
 - Disclosure: No sub-agents were used. Tool-call code edits were produced within this assistant session; no additional external AI prompts were sent.
+
+
+## 003 - Match the supplied assessment screenshots
+
+- Date: 2026-12-13 (Asia/Dhaka)
+- Tool: Codex desktop assistant
+
+```text
+you have to exactly make the same design as the assessment file screenshots. regarding that im suggesting some fixes:
+
+1. "notices" headline is once.. but you have given twice here
+2. "mark all read" color palate isnt matching it should be #0891B2
+3. filter option should be exactly as it is.. so you have to fix the stroke, text size and alignment
+4. some notice cards should follow the "new" tag exactly like the design
+5. the retry toaster is currently using default design..but it has to be custom designed like the screenshot
+
+so you have to basically make the app as close possible as the design provided to you. no extra texts or designs are not not needed to be added additionally if not asked.
+
+
+
+redesign and let me test. you dont need to make the video. i will do it by myself
+```
+
+The prompt included reference crops for filters, the New label, and the retry toast. The board was restyled, verified on a physical Android phone, and captured in the screenshot gallery. The existing recording shows the initial design. The candidate will record the updated demonstration.
+
+## 004 - Smooth loading, scrolling, and preference changes
+
+- Date: 2026-12-13 (Asia/Dhaka)
+- Tool: Codex desktop assistant
+
+```text
+1. after the skeleton laoding finishes, the notice cards arent coming smothly.. you can use fade in effect here. also other sections where needed
+2. for smooth scrolling and to make sure no ui jargon happens.. you can use caching or other better alternatives
+3. make appbar and keep "notices" and "mark all read" option here. app bar should be fixed
+4. use localization for bangla
+5. use a filter icon beside the filter catagory tabs and shift the "preference" option there
+6. while shifting from english to bangla or light to dark... UI jargon happens and a bit flickering issues.. fix that
+```
+
+Added a fade after initial loading, a fixed app bar, a filter-side Preferences button, stable lazy list items keyed by notice ID, preloaded English and Bangla translations, and synchronized theme updates. Verification is recorded in [verification.md](verification.md).

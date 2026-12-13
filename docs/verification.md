@@ -2,6 +2,18 @@
 
 Date: 13 December 2026 (Asia/Dhaka). Results describe actual checks, not intended coverage.
 
+## Screenshot-matching redesign
+
+- All **21 tests passed**, including two new regressions for the single heading/filter/card layout and exact custom retry-toast colors.
+- `flutter analyze --fatal-infos`: no issues found.
+- Physical RMX3750 integration passed again after the redesign, including single/batch rollback, custom RETRY and UNDO, category filters, attachments, language, and dark mode.
+- All 15 phone gallery screenshots were regenerated from the redesigned app.
+- Applied one Notices heading, `#0891B2` action color, outlined wrapping capsule filters, centered trailing New labels, Inter typography, and a custom navy toast with orange RETRY. Removed extra branding, subtitles, section headings, chevrons, and footer text.
+- A fixed app bar keeps the global unread count and Mark all read accessible while scrolling. The sliders icon beside the filter chips opens Preferences.
+- The loading test checks an intermediate opacity and the completed fade after the skeleton. The Android integration scrolls the board and verifies the app bar stays in place, then changes English to Bangla, light to dark, and Bangla back to English through Preferences.
+- The list builds cards on demand and preserves identity by notice ID. Both translation bundles are ready in memory before the board starts, and theme colors update together without a separate card animation.
+- No replacement video was made, at the user's request. Recording and emulator evidence below describe the earlier implementation; the current phone gallery shows the redesign.
+
 ## Toolchain
 
 - Isolated Flutter **3.50.3 stable**, framework `493b58a7f9`.
@@ -17,7 +29,7 @@ Date: 13 December 2026 (Asia/Dhaka). Results describe actual checks, not intende
 | Freezed, JSON, and Riverpod code generation | Passed |
 | `dart analyze` | No issues found |
 | Translation parity and presentation import boundaries | Passed |
-| `flutter test --coverage` | **19 tests passed** |
+| `flutter test --coverage` (initial implementation) | **19 tests passed**; redesign suite: **21 passed** |
 | Large-text Bangla layout at 200% on a 360-pixel viewport, including expanded actions | Passed after fixing header/metadata/action wrapping |
 | Swipe and Undo widget behavior | Passed |
 

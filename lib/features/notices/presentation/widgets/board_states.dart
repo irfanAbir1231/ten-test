@@ -12,11 +12,13 @@ class BoardMessage extends StatelessWidget {
     required this.action,
     required this.onAction,
     this.error = false,
+    this.showAction = true,
   });
   final IconData icon;
   final String title, body, action;
   final VoidCallback onAction;
   final bool error;
+  final bool showAction;
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -27,39 +29,42 @@ class BoardMessage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 90,
-            height: 90,
+            width: 80,
+            height: 80,
             decoration: BoxDecoration(
               color: error ? c.errorContainer : c.primaryContainer,
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
-              size: 38,
+              size: 32,
               color: error ? c.onErrorContainer : c.primary,
             ),
           ),
           SizedBox(height: t.large),
           Text(
-            title.tr(),
-            style: context.type.headlineSmall,
+            title.tr(context: context),
+            style: context.type.titleMedium,
             textAlign: TextAlign.center,
           ),
           SizedBox(height: t.small),
           Text(
-            body.tr(),
+            body.tr(context: context),
             style: context.type.bodyMedium?.copyWith(color: c.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
-          SizedBox(height: t.large),
-          FilledButton.icon(
-            onPressed: onAction,
-            icon: Icon(
-              error ? Icons.refresh_rounded : Icons.arrow_forward_rounded,
-              size: 18,
+          if (showAction) ...[
+            SizedBox(height: t.gap),
+            FilledButton(
+              onPressed: onAction,
+              style: FilledButton.styleFrom(
+                backgroundColor: c.primary,
+                foregroundColor: c.onPrimary,
+                padding: EdgeInsets.symmetric(horizontal: t.gap),
+              ),
+              child: Text(action.tr(context: context)),
             ),
-            label: Text(action.tr()),
-          ),
+          ],
         ],
       ),
     );
@@ -88,7 +93,7 @@ class _NoticeSkeletonState extends State<NoticeSkeleton>
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Semantics(
-      label: 'loading'.tr(),
+      label: 'loading'.tr(context: context),
       child: ExcludeSemantics(
         child: AnimatedBuilder(
           animation: _pulse,
@@ -96,17 +101,12 @@ class _NoticeSkeletonState extends State<NoticeSkeleton>
             opacity: MediaQuery.disableAnimationsOf(context)
                 ? 1
                 : .5 + _pulse.value * .5,
-            child: Container(
-              padding: EdgeInsets.all(t.gap),
-              decoration: BoxDecoration(
-                color: context.colors.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(t.radius),
-                border: Border.all(color: context.colors.outlineVariant),
-              ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: t.small),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _block(context, 44, 44),
+                  _block(context, 56, 64),
                   SizedBox(width: t.gap),
                   Expanded(
                     child: Column(

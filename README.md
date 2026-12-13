@@ -10,7 +10,9 @@ A calm, bilingual student notice board. Open a notice in place, see read status 
   <img src="docs/screenshots/10-dark-bangla.png" width="240" alt="Bangla notices in dark mode">
 </p>
 
-[Screen gallery](docs/screenshots/README.md) · [30-second recording](docs/demo/notice-101.mp4) · [Requirement evidence](docs/requirements.md)
+[Screen gallery](docs/screenshots/README.md) · [Requirement evidence](docs/requirements.md)
+
+The current UI follows the assessment wireframes and supplied corrections: one Notices heading, cyan `#0891B2` actions, outlined wrapping filters, trailing New labels, and a custom navy/orange retry toast. The screenshot gallery reflects this redesign. The candidate will record the final video.
 
 ## Run
 
@@ -30,9 +32,9 @@ If you manage SDKs with FVM, run `fvm install` and prefix Flutter/Dart commands 
 
 1. Wait for the five-second initial skeleton. Seven of the 12 fictional notices start unread.
 2. Open **Class rescheduled**. Its body expands, the New indicator disappears, and the count decreases immediately.
-3. Open the top-right preferences menu. In a debug build, enable **Fail next save once**; open another unread notice. Its unread state returns with a **Retry** snackbar. Retry succeeds.
-4. Tap the double-check action to mark every category read; switch to **Unread** to see **You're all caught up**.
-5. Swipe a notice to toggle read/unread, then **Undo**. Expanded cards also offer accessible text actions.
+3. Tap the sliders icon beside the filters to open Preferences. In a debug build, enable **Fail next save once**; open another unread notice. Its unread state returns with a custom **RETRY** toast. Retry succeeds.
+4. Tap **Mark all read** to mark every category read; switch to **Unread** to see **You're all caught up**.
+5. Swipe a notice to toggle read/unread, then **UNDO**. Screen readers also expose a read/unread action on each card.
 6. Use category chips, open an attachment, switch to বাংলা, and try dark mode in preferences.
 7. Close and relaunch the app. Confirmed read/unread flags, language, and theme survive.
 
@@ -40,14 +42,14 @@ For a clean seed, use **Reset fictional notice data** in the debug preferences s
 
 ## Implemented
 
-- Single `/notices` screen with inline expansion; no detail route.
+- Single `/notices` screen with inline expansion and a fixed Notices and Mark all read app bar.
 - All/Unread and category chips, global unread badge, pull to refresh.
-- Five-second mock GET, stable skeletons, distinct empty/caught-up/category-empty states.
+- Five-second mock GET, skeleton-to-content fade, distinct empty/caught-up/category-empty states.
 - Initial-load error with explicit Retry; refresh errors retain existing content.
 - Optimistic single and batch read updates; granular rollback and Retry; duplicate-operation guards.
 - Local confirmed state merged into the mock API before its first GET.
 - All three requested bonuses: category filtering, swipe read/unread with Undo, and attachment chips.
-- English/Bangla content and UI via `easy_localization`; bundled Manrope and Noto Sans Bengali fonts with OFL licenses.
+- English/Bangla content and UI via `easy_localization`; bundled Inter and Noto Sans Bengali fonts with OFL licenses.
 - Theme tokens, light/dark/system appearance, reduced-motion handling, screen-reader actions, and large-text layout checks.
 - Debug-only fail-next-load, fail-next-save, empty-dataset, and offline controls. Release builds omit those controls.
 
@@ -107,7 +109,7 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 
 The gallery run resets fictional read flags and appearance before it starts. See [verification results](docs/verification.md) for what was actually executed and any gaps. The GitHub workflow enforces generated-file consistency, formatting, localization parity, presentation imports, analysis, tests, Android integration, and APK build. Its actions are pinned to full commit SHAs and use read-only repository permissions.
 
-The 30-second native recording can be reproduced on a dedicated emulator with Python and ADB:
+The existing recording documents the initial design; it has not been regenerated for the redesign, as requested. Optional recording tooling remains available for a dedicated emulator:
 
 ```bash
 python -m pip install imageio-ffmpeg

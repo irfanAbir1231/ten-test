@@ -1,5 +1,7 @@
 # Thirty-second demonstration
 
+This recording shows the initial UI, before the screenshot-matching redesign. It is retained as historical evidence only. No new video was generated for the redesign; the candidate will record the final demonstration.
+
 [Play or download the MP4](notice-101.mp4).
 
 This is native screen recording of the real application on an isolated Android emulator. It shows loading, immediate mark-read, the Unread filter, a deterministic failed save and Retry, Mark all read, caught up, and swipe/Undo. The harness activates the same fail-next-save mechanism exposed in debug preferences; failures are not random. Language and appearance variants are documented in the phone gallery.

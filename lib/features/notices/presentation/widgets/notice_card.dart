@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
 import '../../../../app/theme.dart';
 import '../../domain/notice.dart';
@@ -29,20 +30,18 @@ class NoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.tokens;
-    final language = context.locale.languageCode;
-    final time = DateFormat.jm(language)
+    final language = Localizations.localeOf(context).languageCode;
+    final time = DateFormat.Hm(language)
         .format(DateFormat('HH:mm:ss').parse(notice.publishedAt));
-    return AnimatedContainer(
-      duration: context.motion,
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: c.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(t.radius),
         border: Border.all(
-          color: expanded
-              ? c.primary
-              : notice.isRead
-              ? c.outlineVariant
-              : c.primary.withValues(alpha: .4),
+          color: c.outlineVariant.withValues(
+            alpha: notice.isRead && !expanded ? .55 : 1,
+          ),
+          width: 2,
         ),
       ),
       child: ClipRRect(
@@ -56,113 +55,104 @@ class NoticeCard extends StatelessWidget {
                 onTap: onTap,
                 button: true,
                 expanded: expanded,
+                customSemanticsActions: pending
+                    ? null
+                    : {
+                        CustomSemanticsAction(
+                          label: (notice.isRead ? 'mark_unread' : 'mark_read')
+                              .tr(context: context),
+                        ): onToggleRead,
+                      },
                 label:
-                    '${notice.title(language)}, ${notice.isRead ? 'read'.tr() : 'new'.tr()}',
-                child: InkWell(
-                  onTap: onTap,
-                  excludeFromSemantics: true,
-                  child: Padding(
-                    padding: EdgeInsets.all(t.gap),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: notice.isRead
-                                ? c.surfaceContainerHighest.withValues(
-                                    alpha: .5,
-                                  )
-                                : c.primaryContainer,
-                            borderRadius: BorderRadius.circular(t.small + 4),
-                          ),
-                          child: Icon(
-                            categoryIcon(notice.category),
-                            size: 23,
-                            color: notice.isRead
-                                ? c.onSurfaceVariant
-                                : c.primary,
-                          ),
-                        ),
-                        SizedBox(width: t.gap - 4),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Wrap(
-                                spacing: t.small,
-                                runSpacing: t.small / 2,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  Text(
-                                    'category_${notice.category}'.tr(),
-                                    style: context.type.labelMedium?.copyWith(
-                                      color: c.onSurfaceVariant,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                  Text('·', style: TextStyle(color: c.outline)),
-                                  Text(
-                                    time,
-                                    style: context.type.labelSmall?.copyWith(
-                                      color: c.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
+                    '${notice.title(language)}, ${notice.isRead ? 'read'.tr(context: context) : 'new'.tr(context: context)}',
+                child: Opacity(
+                  opacity: notice.isRead && !expanded
+                      ? (Theme.of(context).brightness == Brightness.dark
+                            ? .65
+                            : .45)
+                      : 1,
+                  child: InkWell(
+                    onTap: onTap,
+                    excludeFromSemantics: true,
+                    child: Padding(
+                      padding: EdgeInsets.all(t.gap),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: c.primaryContainer,
+                              borderRadius: BorderRadius.circular(t.gap),
+                            ),
+                            child: ColorFiltered(
+                              colorFilter: const ColorFilter.matrix([
+                                .2126,
+                                .7152,
+                                .0722,
+                                0,
+                                0,
+                                .2126,
+                                .7152,
+                                .0722,
+                                0,
+                                0,
+                                .2126,
+                                .7152,
+                                .0722,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                1,
+                                0,
+                              ]),
+                              child: Text(
+                                notice.isRead && !expanded
+                                    ? '📄'
+                                    : notice.titleEn.toLowerCase().contains(
+                                        'recording',
+                                      )
+                                    ? '🎥'
+                                    : '📢',
+                                style: const TextStyle(fontSize: 26),
                               ),
-                              SizedBox(height: t.small),
-                              Text(
-                                notice.title(language),
-                                style: context.type.titleMedium?.copyWith(
-                                  color: notice.isRead
-                                      ? c.onSurfaceVariant
-                                      : c.onSurface,
-                                  fontWeight: notice.isRead
-                                      ? FontWeight.w600
-                                      : FontWeight.w800,
-                                ),
-                              ),
-                              if (!notice.isRead)
-                                Padding(
-                                  padding: EdgeInsets.only(top: t.small),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.circle,
-                                        size: 6,
-                                        color: c.primary,
-                                      ),
-                                      SizedBox(width: t.small - 2),
-                                      Text(
-                                        'new'.tr(),
-                                        style: context.type.labelSmall
-                                            ?.copyWith(
-                                              color: c.primary,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(width: t.small),
-                        Padding(
-                          padding: EdgeInsets.only(top: t.small),
-                          child: AnimatedRotation(
-                            turns: expanded ? .5 : 0,
-                            duration: context.motion,
-                            child: Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: c.onSurfaceVariant,
-                              size: 20,
                             ),
                           ),
-                        ),
-                      ],
+                          SizedBox(width: t.gap - 2),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  notice.title(language),
+                                  style: context.type.titleMedium,
+                                ),
+                                Text(
+                                  '$time · ${'category_${notice.category}'.tr(context: context)}',
+                                  style: context.type.bodyLarge?.copyWith(
+                                    color: c.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (!notice.isRead)
+                            Padding(
+                              padding: EdgeInsets.only(left: t.small + 4),
+                              child: Text(
+                                'new'.tr(context: context),
+                                style: context.type.labelLarge?.copyWith(
+                                  color: c.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -171,12 +161,10 @@ class NoticeCard extends StatelessWidget {
                 expanded: expanded,
                 duration: context.motion,
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(t.gap, 0, t.gap, t.small),
+                  padding: EdgeInsets.fromLTRB(t.gap, 0, t.gap, t.gap),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Divider(height: 1),
-                      SizedBox(height: t.gap),
                       SelectableText(
                         notice.body(language),
                         style: context.type.bodyMedium?.copyWith(
@@ -191,40 +179,10 @@ class NoticeCard extends StatelessWidget {
                               Icons.attach_file_rounded,
                               size: 17,
                             ),
-                            label: Text('attachment'.tr()),
+                            label: Text('attachment'.tr(context: context)),
                             onPressed: onAttachment,
                           ),
                         ),
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: t.small,
-                        children: [
-                          Text(
-                            pending
-                                ? 'saving'.tr()
-                                : notice.isRead
-                                ? 'read'.tr()
-                                : 'new'.tr(),
-                            style: context.type.labelSmall?.copyWith(
-                              color: c.onSurfaceVariant,
-                            ),
-                          ),
-                          TextButton.icon(
-                            onPressed: pending ? null : onToggleRead,
-                            icon: Icon(
-                              notice.isRead
-                                  ? Icons.mark_email_unread_outlined
-                                  : Icons.done_rounded,
-                              size: 16,
-                            ),
-                            label: Text(
-                              (notice.isRead ? 'mark_unread' : 'mark_read')
-                                  .tr(),
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
